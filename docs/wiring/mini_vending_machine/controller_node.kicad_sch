@@ -3121,6 +3121,16 @@
 		)
 		(uuid "71224c29-d1a3-49f2-96d6-c284995de1d0")
 	)
+	(text "LCD module has onboard I2C pull-ups"
+		(exclude_from_sim no)
+		(at 140.97 125.984 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "09891ac5-7918-4fd9-ad33-72ac99603ace")
+	)
 	(text "Controller Node"
 		(exclude_from_sim no)
 		(at 151.638 40.132 0)
@@ -4386,10 +4396,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "f72c9413-2153-427e-8f24-421e6d46def1")
+			(uuid "f72c9413-2153-427e-8f24-421e6d46def2")
 		)
 		(pin "1"
-			(uuid "f31390e4-35b9-4a19-b31f-e97a7ec68a2d")
+			(uuid "f31390e4-35b9-4a19-b31f-e97a7ec68a2e")
 		)
 		(instances
 			(project "mini_vending_machine"
@@ -4753,10 +4763,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "f72c9413-2153-427e-8f24-421e6d46def1")
+			(uuid "f72c9413-2153-427e-8f24-421e6d46def3")
 		)
 		(pin "1"
-			(uuid "f31390e4-35b9-4a19-b31f-e97a7ec68a2d")
+			(uuid "f31390e4-35b9-4a19-b31f-e97a7ec68a2f")
 		)
 		(instances
 			(project "mini_vending_machine"
@@ -4912,10 +4922,10 @@
 			)
 		)
 		(pin "2"
-			(uuid "f72c9413-2153-427e-8f24-421e6d46def1")
+			(uuid "f72c9413-2153-427e-8f24-421e6d46def4")
 		)
 		(pin "1"
-			(uuid "f31390e4-35b9-4a19-b31f-e97a7ec68a2d")
+			(uuid "f31390e4-35b9-4a19-b31f-e97a7ec68a30")
 		)
 		(instances
 			(project "mini_vending_machine"
@@ -5440,13 +5450,13 @@
 			)
 		)
 		(pin "2"
-			(uuid "228a1421-86a7-4995-b3bf-696211d22b91")
+			(uuid "228a1421-86a7-4995-b3bf-696211d22b92")
 		)
 		(pin "3"
-			(uuid "688b1599-80b3-431b-9870-b15e6e7a1530")
+			(uuid "688b1599-80b3-431b-9870-b15e6e7a1531")
 		)
 		(pin "1"
-			(uuid "e86606a5-e893-4b14-81eb-ae7116c3aad9")
+			(uuid "e86606a5-e893-4b14-81eb-ae7116c3aada")
 		)
 		(instances
 			(project "mini_vending_machine"
