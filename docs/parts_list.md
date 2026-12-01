@@ -5,6 +5,12 @@
 - [400mm vslot 2040](https://www.amazon.com/dp/B0BZ57L6CB) x 4 pieces
 - [450mm vslot 2020](https://www.amazon.com/dp/B099MJN26Z) x 4 pieces
 - [L corner brackets](https://www.amazon.com/dp/B0F31DXF4F) x 12 pieces
+- [1/8" x 24" x 48" grey tinted transparent polycarbonate sheet](https://www.amazon.com/dp/B09WB4NNDK)
+- [1/8" x 18" x 24" black ABS plastic sheet](https://www.amazon.com/dp/B0CNN7WN1J)
+- M3 x 10mm screws & nuts x 12 pieces for polycarbonate left and top panel attachments
+- M3 x 12mm screws & nuts x 4 pieces for right and rear door handle attachments
+- [Vslot aluminum handles and hinges set](https://www.amazon.com/dp/B0CB31VLC7)
+- [right angle vslot elbow joints](https://www.amazon.com/dp/B08D6T9CGN) x 2 pieces to secure front screen panel
 
 ## 3D Printer Filaments
 - [Overture Black PETG](https://www.amazon.com/dp/B07PGYHYV8)
@@ -14,10 +20,16 @@
 - [9x15cm double sided prototype circuit boards](https://www.amazon.com/dp/B08WJBS4HK) x 2 pieces
 - [22 awg stranded wire](https://www.amazon.com/dp/B07G2JWYDW)
 - [22 awg solid core wire](https://www.amazon.com/dp/B07TX6BX47)
-- TODO, jst connector info
+- [3/8" PET braided wire sleeving](https://www.amazon.com/dp/B072M98HTV)
+- 2.54mm pitch JST connectors
 
 ## CAN Bus
 - 120ohm terminal resistors x 2 pieces
+
+## Power Bus
+- [24V 6A power supply adapter](https://www.amazon.com/dp/B0CGHSTDYM)
+- [5.5V - 30V DCDC buck converter](https://www.amazon.com/dp/B0DKTMGBHL)
+- [DC 12-24V Rocker toggle switch with LED](https://www.amazon.com/dp/B0CN2LQSVH)
 
 ## Gantry
 - [STM32 blackpill F411CE](https://www.amazon.com/dp/B0DLNDY4V7) x 1 piece
@@ -78,4 +90,12 @@
 ## Controller Node
 - [ESP32-S3 DevKit C 16N8R](https://www.amazon.com/dp/B0CRGQN58D)
 - [Hosyond 4" TFT SPI LCD 480x320 w/ Capacitive Touch](https://www.amazon.com/dp/B0CRGQN58D)
+- [5V USB RGB Led Strip 3.28'](https://www.amazon.com/dp/B0GR5CK9GN)
+- [Waveshare SN65HVD230 3V3 CAN Board](https://www.amazon.com/dp/B0B5DTN62K)
 - M3 x 6mm screws x 4 pieces for lcd screen to front top panel attachment
+- 10k resistors x 2 pieces
+- 1k ohm resistors x 2 pieces
+- 2N2222 NPN transistors x 2 pieces
+- 470uF 10V electrolytic capacitor
+- 100nF ceramic capacitor
+- M3 x 12mm x 4 pieces to secure controller PCB to front display panel
