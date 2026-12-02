@@ -154,7 +154,8 @@ static enum gantry_result axis_calibrate(struct axis *a) {
   /*
     If the switch is already engaged, back things up slightly,
     then assert it is no longer engaged before proceeding.
-    This adds extra assurance that an engaged switch is an accurate reading.
+    This adds extra assurance that an engaged switch signal is an accurate
+    reading.
   */
   struct stepper *s = a->stepper;
   uint8_t speed = (a == &gantry.x) ? HOMING_SPEED_X : HOMING_SPEED_Y;
@@ -224,10 +225,19 @@ static enum gantry_result gantry_move_to_cubby(enum gantry_pos pos) {
 
   const struct coords_in_mm *target = get_coords_for_position(pos);
 
+  /*
+    Note: always move x axis first, then y!
+    The basket needs to move left out from underneath the LCD front panel
+    before it has veritical clearance.
+  */
   axis_move_to_mm_pos(&gantry.x, target->x, MAX_SPEED_X);
+  res = wait_for_axes(gantry.x.done_bit, 15);
+  if (res != GANTRY_OK) {
+    return res;
+  }
   axis_move_to_mm_pos(&gantry.y, target->y, MAX_SPEED_Y);
+  res = wait_for_axes(gantry.y.done_bit, 15);
 
-  res = wait_for_axes(gantry.x.done_bit | gantry.y.done_bit, 15);
   return res;
 }
 
