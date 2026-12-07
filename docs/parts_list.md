@@ -7,10 +7,10 @@
 - [L corner brackets](https://www.amazon.com/dp/B0F31DXF4F) x 12 pieces
 - [1/8" x 24" x 48" grey tinted transparent polycarbonate sheet](https://www.amazon.com/dp/B09WB4NNDK)
 - [1/8" x 18" x 24" black ABS plastic sheet](https://www.amazon.com/dp/B0CNN7WN1J)
-- M3 x 10mm screws & nuts x 12 pieces for polycarbonate left and top panel attachments
-- M3 x 12mm screws & nuts x 4 pieces for right and rear door handle attachments
 - [Vslot aluminum handles and hinges set](https://www.amazon.com/dp/B0CB31VLC7)
 - [right angle vslot elbow joints](https://www.amazon.com/dp/B08D6T9CGN) x 2 pieces to secure front screen panel
+- M3 x 10mm screws & nuts x 12 pieces for polycarbonate left and top panel attachments
+- M3 x 12mm screws & nuts x 4 pieces for right and rear door handle attachments
 
 ## 3D Printer Filaments
 - [Overture Black PETG](https://www.amazon.com/dp/B07PGYHYV8)
@@ -20,6 +20,8 @@
 - [9x15cm double sided prototype circuit boards](https://www.amazon.com/dp/B08WJBS4HK) x 2 pieces
 - [22 awg stranded wire](https://www.amazon.com/dp/B07G2JWYDW)
 - [22 awg solid core wire](https://www.amazon.com/dp/B07TX6BX47)
+- [22 awg stranded wire 4 count cable](https://www.amazon.com/dp/B07TLB9VYX)
+- [22 awg stranded wire 5 count cable](https://www.amazon.com/dp/B08XB75HWZ)
 - [3/8" PET braided wire sleeving](https://www.amazon.com/dp/B072M98HTV)
 - 2.54mm pitch JST connectors
 
@@ -42,6 +44,7 @@
 - [MCP2515 SPI CAN Module](https://www.amazon.com/dp/B07J9KZ4L4) x 1 piece
 - M3 x 6mm screws x 2 pieces for gantry pcb to cubby mount (rear)
 - M3 x 10mm screws x 2 pieces for gantry pcb to cubby mount (front)
+- M3 x 16mm screws & nuts x 2 pieces for basket backing shield top/bottom attachments
 
 ### X Axis
 - [350mm vslot 2040](https://www.amazon.com/dp/B08X4NFVT6) (400mm cut down to 350mm)
