@@ -28,55 +28,28 @@ void respond(enum can_result can_res) {
   can_send(can_dev, &frame, K_NO_WAIT, tx_irq_callback, "Dispense response");
 }
 
-void dispense_done_cb(enum dispenser_result res) {
-  enum can_result can_res;
+void dispense_done_cb(int err) {
+  enum can_result res = can_result_from_errno(err);
+  respond(res);
+}
 
-  switch (res) {
-  case DISPENSER_OK:
-    can_res = CAN_RES_OK;
-    break;
-  case DISPENSER_ERR_TIMEOUT:
-    can_res = CAN_RES_TIMEOUT;
-    break;
-  default:
-    // unreachable
-    can_res = CAN_RES_ERR;
-    break;
-  }
-
-  respond(can_res);
+// Note: this depends on both enums listing A -> F sequentially
+// with the can enum A val starting at 1, and cubby enum at 0
+static inline enum cubby_id can_target_to_cubby_id(enum can_target ct) {
+  return is_valid_cubby(ct) ? (enum cubby_id)ct - 1 : -EINVAL;
 }
 
 void rx_cb(const struct device *dev, struct can_frame *frame, void *arg) {
 
   if (frame->dlc != 1U) {
     printk("Wrong data length: %u\n", frame->dlc);
-    // ignore this frame
+    respond(CAN_RES_BAD_ARG);
     return;
   }
 
   enum can_target raw_t = frame->data[0];
-  enum cubby_id cubby;
-  switch (raw_t) {
-  case CAN_TARGET_A:
-    cubby = CUBBY_A;
-    break;
-  case CAN_TARGET_B:
-    cubby = CUBBY_B;
-    break;
-  case CAN_TARGET_C:
-    cubby = CUBBY_C;
-    break;
-  case CAN_TARGET_D:
-    cubby = CUBBY_D;
-    break;
-  case CAN_TARGET_E:
-    cubby = CUBBY_E;
-    break;
-  case CAN_TARGET_F:
-    cubby = CUBBY_F;
-    break;
-  default:
+  enum cubby_id cubby = can_target_to_cubby_id(raw_t);
+  if (cubby < 0) {
     respond(CAN_RES_BAD_ARG);
     return;
   }

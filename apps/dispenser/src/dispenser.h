@@ -10,14 +10,10 @@ enum cubby_id {
   NUM_CUBBIES
 };
 
-enum dispenser_result {
-  DISPENSER_OK,
-  DISPENSER_ERR_TIMEOUT,
-};
-
 int dispenser_init(void);
 
-typedef void (*dispenser_done_cb_t)(enum dispenser_result res);
+// results are 0 if item successfully dispensed or -ETIMEDOUT if not
+typedef void (*dispenser_done_cb_t)(int err);
 
 // dispenser_work_submit returns 0 if accepted, or -EBUSY if not.
 // only 1 dispensing action is allowed to happen at a time.

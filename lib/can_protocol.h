@@ -1,7 +1,7 @@
 #pragma once
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <zephyr/kernel.h>
 
 /*
   Using standard 11-bit CAN message IDs.
@@ -35,12 +35,22 @@ enum can_node {
 #define CAN_ID_DISPENSE_RESP CAN_MAKE_ID(CAN_CLASS_RESP, CAN_NODE_DISPENSER)
 
 enum can_result {
+  CAN_RES_OK,
   CAN_RES_BAD_ARG,
   CAN_RES_BUSY,
   CAN_RES_TIMEOUT,
-  CAN_RES_ERR,
-  CAN_RES_OK,
+  CAN_RES_ERR_IO,
 };
+
+static inline enum can_result can_result_from_errno(int err){
+  switch(err){
+    case 0: return CAN_RES_OK;
+    case -EINVAL: return CAN_RES_BAD_ARG;
+    case -EBUSY: return CAN_RES_BUSY;
+    case -ETIMEDOUT: return CAN_RES_TIMEOUT;
+    default: return CAN_RES_ERR_IO;
+  }
+}
 
 enum can_target {
   CAN_TARGET_A = 1, // starting at 1 as precaution against zeroed payloads (if something breaks)
@@ -51,3 +61,5 @@ enum can_target {
   CAN_TARGET_F,
   CAN_TARGET_HOME // gantry only
 };
+
+inline bool is_valid_cubby(enum can_target ct) { return ct >= CAN_TARGET_A && ct <= CAN_TARGET_F;}

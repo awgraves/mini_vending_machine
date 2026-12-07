@@ -71,7 +71,7 @@ static void disp_work_fn(struct k_work *w) {
 
   gpio_pin_set_dt(&c->motor, 1);
 
-  enum dispenser_result res = DISPENSER_OK;
+  int res = 0;
 
   k_timepoint_t deadline = sys_timepoint_calc(K_MSEC(WAIT_MAX_MS));
 
@@ -80,7 +80,7 @@ static void disp_work_fn(struct k_work *w) {
 
     while (beam_broken != cond_to_proceed) {
       if (sys_timepoint_expired(deadline)) {
-        res = DISPENSER_ERR_TIMEOUT;
+        res = -ETIMEDOUT;
         goto done;
       }
 
