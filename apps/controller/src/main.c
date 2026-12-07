@@ -101,7 +101,7 @@ void btn_handler(lv_event_t *e) {
 
   struct can_frame frame = {
       .flags = 0,
-      .id = CAN_ID_DISPENSE,
+      .id = CAN_ID_GANTRY_CMD,
       .dlc = 1,
       .data = {b->target},
   };

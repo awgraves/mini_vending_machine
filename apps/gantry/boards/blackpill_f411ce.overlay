@@ -4,11 +4,10 @@
   chosen {
     zephyr,console = &cdc_acm_uart0;
     zephyr,shell-uart = &cdc_acm_uart0;
+    zephyr,canbus = &mcp2515;
   };
 
   aliases {
-    canbus = &mcp2515;
-
     steppers-uart = &usart1;
 
     stepper-driver-x = &tmc2209_x;

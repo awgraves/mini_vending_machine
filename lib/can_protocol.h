@@ -48,6 +48,7 @@ static inline enum can_result can_result_from_errno(int err){
     case -EINVAL: return CAN_RES_BAD_ARG;
     case -EBUSY: return CAN_RES_BUSY;
     case -ETIMEDOUT: return CAN_RES_TIMEOUT;
+    case -EIO: return CAN_RES_ERR_IO;
     default: return CAN_RES_ERR_IO;
   }
 }
@@ -62,4 +63,5 @@ enum can_target {
   CAN_TARGET_HOME // gantry only
 };
 
-inline bool is_valid_cubby(enum can_target ct) { return ct >= CAN_TARGET_A && ct <= CAN_TARGET_F;}
+static inline bool is_valid_cubby(enum can_target ct) { return ct >= CAN_TARGET_A && ct <= CAN_TARGET_F;}
+static inline bool is_valid_gantry_pos(enum can_target ct) { return ct >= CAN_TARGET_A && ct <= CAN_TARGET_HOME;}

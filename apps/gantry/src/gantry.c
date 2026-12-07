@@ -68,7 +68,22 @@ struct gantry {
   atomic_t busy;
 };
 
+static struct {
+  enum gantry_pos target;
+  gantry_done_cb_t done_cb;
+} req;
+
 static struct gantry gantry;
+
+#define GANTRY_STACK_SIZE 1024
+#define GANTRY_PRIORITY 5
+
+K_THREAD_STACK_DEFINE(gantry_stack_area, GANTRY_STACK_SIZE);
+
+static struct k_work_q gantry_work_q;
+static void gantry_work_fn(struct k_work *w);
+
+K_WORK_DEFINE(gantry_work, gantry_work_fn);
 
 /*
   Helpers
@@ -97,19 +112,19 @@ get_coords_for_position(enum gantry_pos pos) {
 // --------------
 // ---- Wait ----
 // --------------
-static enum gantry_result wait_for_axes(uint32_t axes_mask, int timeout_s) {
+static int wait_for_axes(uint32_t axes_mask, int timeout_s) {
   uint32_t done = 0;
 
   k_timepoint_t deadline = sys_timepoint_calc(K_SECONDS(timeout_s));
 
-  enum gantry_result res = GANTRY_OK;
+  int res = 0;
 
   while ((done & axes_mask) != axes_mask) {
     uint32_t ev = k_event_wait(&gantry_events, (~done & axes_mask), false,
                                sys_timepoint_timeout(deadline));
 
     if (ev == 0) {
-      res = GANTRY_ERR_TIMEOUT;
+      res = -ETIMEDOUT;
       break;
     }
 
@@ -135,8 +150,8 @@ static void axis_move_to_mm_pos(struct axis *a, int target_mm, uint8_t speed) {
   }
 }
 
-static enum gantry_result axis_move_and_wait(struct axis *a, int target_mm,
-                                             uint8_t speed, int timeout_s) {
+static int axis_move_and_wait(struct axis *a, int target_mm, uint8_t speed,
+                              int timeout_s) {
   axis_move_to_mm_pos(a, target_mm, speed);
   return wait_for_axes(a->done_bit, timeout_s);
 }
@@ -145,7 +160,7 @@ static enum gantry_result axis_move_and_wait(struct axis *a, int target_mm,
 // ---- Calibration ----
 // ---------------------
 
-static enum gantry_result axis_calibrate(struct axis *a) {
+static int axis_calibrate(struct axis *a) {
   /*
     If the switch is already engaged, back things up slightly,
     then assert it is no longer engaged before proceeding.
@@ -155,40 +170,40 @@ static enum gantry_result axis_calibrate(struct axis *a) {
   struct stepper *s = a->stepper;
   uint8_t speed = (a == &gantry.x) ? HOMING_SPEED_X : HOMING_SPEED_Y;
 
-  enum gantry_result res;
+  int res;
 
   if (stepper_get_is_at_limit(s)) {
     stepper_set_speed(s, speed);
     stepper_move_steps(s, millimeters_to_steps(a, 10));
     res = wait_for_axes(a->done_bit, 5);
-    if (res != GANTRY_OK) {
+    if (res != 0) {
       return res;
     }
     k_msleep(100);
     if (stepper_get_is_at_limit(s)) {
-      return GANTRY_ERR_SW_FAILURE;
+      return -EIO;
     }
   }
 
   stepper_run_until_limit_hit(s, speed);
   res = wait_for_axes(a->done_bit, 30);
-  if (res != GANTRY_OK) {
+  if (res != 0) {
     return res;
   }
   if (!stepper_get_is_at_limit(s)) {
-    return GANTRY_ERR_SW_FAILURE;
+    return -EIO;
   }
 
-  return GANTRY_OK;
+  return 0;
 }
 
-static enum gantry_result gantry_calibrate(void) {
-  enum gantry_result res = axis_calibrate(&gantry.y);
-  if (res == GANTRY_OK) {
+static int gantry_calibrate(void) {
+  int res = axis_calibrate(&gantry.y);
+  if (res == 0) {
     res = axis_calibrate(&gantry.x);
   }
 
-  gantry.calibrated = res == GANTRY_OK;
+  gantry.calibrated = res == 0;
   return res;
 }
 
@@ -196,23 +211,22 @@ static enum gantry_result gantry_calibrate(void) {
 // ---- Movement handlers ----
 // ---------------------------
 
-static enum gantry_result gantry_move_to_home(void) {
+static int gantry_move_to_home(void) {
   struct coords_in_mm home = positions[POS_HOME];
 
-  enum gantry_result res =
-      axis_move_and_wait(&gantry.y, home.y, HOMING_SPEED_Y, 30);
-  if (res == GANTRY_OK) {
+  int res = axis_move_and_wait(&gantry.y, home.y, HOMING_SPEED_Y, 30);
+  if (res == 0) {
     res = axis_move_and_wait(&gantry.x, home.x, HOMING_SPEED_X, 30);
   }
 
   return res;
 }
 
-static enum gantry_result gantry_move_to_cubby(enum gantry_pos pos) {
-  enum gantry_result res;
+static int gantry_move_to_cubby(enum gantry_pos pos) {
+  int res;
   if (!gantry.calibrated) {
     res = gantry_calibrate();
-    if (res != GANTRY_OK) {
+    if (res != 0) {
       return res; // prevent originally requested move
     }
     k_msleep(500); // smoother movement with slight pause
@@ -227,13 +241,29 @@ static enum gantry_result gantry_move_to_cubby(enum gantry_pos pos) {
   */
   axis_move_to_mm_pos(&gantry.x, target->x, MAX_SPEED_X);
   res = wait_for_axes(gantry.x.done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
-  if (res != GANTRY_OK) {
+  if (res != 0) {
     return res;
   }
   axis_move_to_mm_pos(&gantry.y, target->y, MAX_SPEED_Y);
   res = wait_for_axes(gantry.y.done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
 
   return res;
+}
+
+// ---------------------
+// ---- Work Thread ----
+// ---------------------
+
+static void gantry_work_fn(struct k_work *w) {
+  ARG_UNUSED(w);
+
+  int res = req.target == POS_HOME ? gantry_move_to_home()
+                                   : gantry_move_to_cubby(req.target);
+  if (req.done_cb) {
+    req.done_cb(res);
+  }
+
+  atomic_clear(&gantry.busy);
 }
 
 /*
@@ -266,17 +296,24 @@ int gantry_init(void) {
   stepper_set_done_event(gantry.x.stepper, &gantry_events, gantry.x.done_bit);
   stepper_set_done_event(gantry.y.stepper, &gantry_events, gantry.y.done_bit);
 
+  k_work_queue_init(&gantry_work_q);
+  k_work_queue_start(&gantry_work_q, gantry_stack_area,
+                     K_THREAD_STACK_SIZEOF(gantry_stack_area), GANTRY_PRIORITY,
+                     NULL);
+
   return 0;
 }
 
-enum gantry_result gantry_move(enum gantry_pos pos) {
-  if (atomic_get(&gantry.busy)) {
-    return GANTRY_ERR_BUSY;
+int gantry_work_submit(enum gantry_pos pos, gantry_done_cb_t done_cb) {
+  if (!atomic_cas(&gantry.busy, 0, 1)) {
+    return -EBUSY;
   }
 
-  atomic_set(&gantry.busy, 1);
-  enum gantry_result res;
-  res = pos == POS_HOME ? gantry_move_to_home() : gantry_move_to_cubby(pos);
-  atomic_clear(&gantry.busy);
-  return res;
+  req.target = pos;
+  req.done_cb = done_cb;
+
+  // work fn is responsible for clearing busy flag when completed
+  k_work_submit_to_queue(&gantry_work_q, &gantry_work);
+
+  return 0;
 }
