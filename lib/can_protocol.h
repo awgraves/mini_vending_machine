@@ -27,9 +27,11 @@ enum can_node {
   CAN_NODE_DISPENSER = 2
 };
 
-#define CAN_ID_GANTRY_MOVE CAN_MAKE_ID(CAN_CLASS_CMD, CAN_NODE_GANTRY)
+// Gantry Frames
+#define CAN_ID_GANTRY_CMD CAN_MAKE_ID(CAN_CLASS_CMD, CAN_NODE_GANTRY)
 #define CAN_ID_GANTRY_RESP CAN_MAKE_ID(CAN_CLASS_RESP, CAN_NODE_GANTRY)
-#define CAN_ID_DISPENSE CAN_MAKE_ID(CAN_CLASS_CMD, CAN_NODE_DISPENSER)
+// Dispenser Frames
+#define CAN_ID_DISPENSE_CMD CAN_MAKE_ID(CAN_CLASS_CMD, CAN_NODE_DISPENSER)
 #define CAN_ID_DISPENSE_RESP CAN_MAKE_ID(CAN_CLASS_RESP, CAN_NODE_DISPENSER)
 
 enum can_result {
@@ -49,10 +51,3 @@ enum can_target {
   CAN_TARGET_F,
   CAN_TARGET_HOME // gantry only
 };
-
-static bool is_cubby(enum can_target t) { return t >= CAN_TARGET_A && t <= CAN_TARGET_F;}
-static bool is_position(enum can_target t) {return t >= CAN_TARGET_A && t <= CAN_TARGET_HOME;}
-
-struct can_gantry_move { uint8_t vending_target;};
-struct can_dispense {uint8_t vending_target;};
-struct can_response {uint8_t result;};

@@ -32,53 +32,38 @@ static const int next_phase_beam_cond[2] = {
     [MOVE_UNTIL_BAR_CLEARS_BEAM] = 0,
 };
 
-static atomic_t busy;
+#define DISP_STACK_SIZE 1024
+#define DISP_PRIORITY 5
+
+K_THREAD_STACK_DEFINE(disp_stack_area, DISP_STACK_SIZE);
+
+static struct k_work_q disp_work_q;
+static void disp_work_fn(struct k_work *w);
+
+K_WORK_DEFINE(disp_work, disp_work_fn);
+static atomic_t busy = ATOMIC_INIT(0);
+
+static struct {
+  enum cubby_id target;
+  dispenser_done_cb_t done_cb;
+} req;
 
 /*
   Helpers
 */
 
-int poll_beam(const struct gpio_dt_spec *beam) {
+static int poll_beam(const struct gpio_dt_spec *beam) {
   int res = gpio_pin_get_dt(beam);
   res ? led_on_dt(&led) : led_off_dt(&led);
 
   return res;
 }
 
-/*
-  Public API
-*/
+static void disp_work_fn(struct k_work *w) {
 
-int dispenser_init(void) {
-  atomic_clear(&busy);
+  ARG_UNUSED(w);
 
-  if (!led_is_ready_dt(&led)) {
-    return -ENODEV;
-  }
-
-  for (int i = 0; i < NUM_CUBBIES; i++) {
-    const struct cubby *c = &cubbies[i];
-
-    if (!gpio_is_ready_dt(&c->motor)) {
-      return -ENODEV;
-    }
-    gpio_pin_configure_dt(&c->motor, GPIO_OUTPUT_INACTIVE);
-
-    if (!gpio_is_ready_dt(&c->beam)) {
-      return -ENODEV;
-    }
-    gpio_pin_configure_dt(&c->beam, GPIO_INPUT);
-  }
-
-  return 0;
-}
-
-enum dispenser_result dispense(enum cubby_id id) {
-  if (!atomic_cas(&busy, 0, 1)) {
-    return DISPENSER_ERR_BUSY;
-  }
-
-  const struct cubby *c = &cubbies[id];
+  const struct cubby *c = &cubbies[req.target];
 
   int beam_broken = poll_beam(&c->beam);
   enum phase curr_phase =
@@ -113,7 +98,55 @@ enum dispenser_result dispense(enum cubby_id id) {
 
   gpio_pin_set_dt(&c->motor, 0);
 
+  if (req.done_cb) {
+    req.done_cb(res);
+  }
+
+  atomic_clear(&busy);
+};
+
+/*
+  Public API
+*/
+
+int dispenser_init(void) {
   atomic_clear(&busy);
 
-  return res;
+  if (!led_is_ready_dt(&led)) {
+    return -ENODEV;
+  }
+
+  for (int i = 0; i < NUM_CUBBIES; i++) {
+    const struct cubby *c = &cubbies[i];
+
+    if (!gpio_is_ready_dt(&c->motor)) {
+      return -ENODEV;
+    }
+    gpio_pin_configure_dt(&c->motor, GPIO_OUTPUT_INACTIVE);
+
+    if (!gpio_is_ready_dt(&c->beam)) {
+      return -ENODEV;
+    }
+    gpio_pin_configure_dt(&c->beam, GPIO_INPUT);
+  }
+
+  k_work_queue_init(&disp_work_q);
+  k_work_queue_start(&disp_work_q, disp_stack_area,
+                     K_THREAD_STACK_SIZEOF(disp_stack_area), DISP_PRIORITY,
+                     NULL);
+
+  return 0;
+}
+
+int dispenser_work_submit(enum cubby_id id, dispenser_done_cb_t done_cb) {
+  if (!atomic_cas(&busy, 0, 1)) {
+    return -EBUSY;
+  }
+
+  req.target = id;
+  req.done_cb = done_cb;
+
+  k_work_submit_to_queue(&disp_work_q, &disp_work);
+
+  return 0;
 }
