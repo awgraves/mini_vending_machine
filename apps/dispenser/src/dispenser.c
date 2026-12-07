@@ -71,31 +71,27 @@ static void disp_work_fn(struct k_work *w) {
 
   gpio_pin_set_dt(&c->motor, 1);
 
-  int wait_budget = WAIT_MAX_MS;
   enum dispenser_result res = DISPENSER_OK;
+
+  k_timepoint_t deadline = sys_timepoint_calc(K_MSEC(WAIT_MAX_MS));
 
   while (curr_phase < STOP) {
     bool cond_to_proceed = next_phase_beam_cond[curr_phase];
 
-    while (wait_budget > 0) {
-      beam_broken = poll_beam(&c->beam);
-      if (beam_broken == cond_to_proceed) {
-        break;
+    while (beam_broken != cond_to_proceed) {
+      if (sys_timepoint_expired(deadline)) {
+        res = DISPENSER_ERR_TIMEOUT;
+        goto done;
       }
 
-      wait_budget--;
       k_msleep(1);
-    }
-
-    if (wait_budget <= 0) {
-      res = DISPENSER_ERR_TIMEOUT;
-      curr_phase = STOP;
-      break;
+      beam_broken = poll_beam(&c->beam);
     }
 
     curr_phase++;
-  };
+  }
 
+done:
   gpio_pin_set_dt(&c->motor, 0);
 
   if (req.done_cb) {
