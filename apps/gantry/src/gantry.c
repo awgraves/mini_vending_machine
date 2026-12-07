@@ -3,6 +3,8 @@
 #include "zephyr/sys/clock.h"
 #include <zephyr/kernel.h>
 
+#define NORMAL_MOVE_TIMEOUT_SECONDS 20
+
 #define STEPPER_MICRO_STEPS_PER_REV                                            \
   (STEPPER_STEPS_PER_REV * STEPPER_MICRO_STEPS_SETTING)
 
@@ -51,7 +53,6 @@ static const struct coords_in_mm positions[NUM_GANTRY_POSITIONS] = {
 static struct k_event gantry_events;
 #define EVENT_X_DONE BIT(0)
 #define EVENT_Y_DONE BIT(1)
-#define EVENT_ABORT BIT(2)
 
 struct axis {
   struct stepper *stepper;
@@ -104,24 +105,18 @@ static enum gantry_result wait_for_axes(uint32_t axes_mask, int timeout_s) {
   enum gantry_result res = GANTRY_OK;
 
   while ((done & axes_mask) != axes_mask) {
-    uint32_t ev =
-        k_event_wait(&gantry_events, (~done & axes_mask) | EVENT_ABORT, false,
-                     sys_timepoint_timeout(deadline));
+    uint32_t ev = k_event_wait(&gantry_events, (~done & axes_mask), false,
+                               sys_timepoint_timeout(deadline));
 
     if (ev == 0) {
       res = GANTRY_ERR_TIMEOUT;
       break;
     }
 
-    if (ev & EVENT_ABORT) {
-      res = GANTRY_HALTED;
-      break;
-    }
-
     done |= ev & axes_mask;
   }
 
-  k_event_clear(&gantry_events, EVENT_X_DONE | EVENT_Y_DONE | EVENT_ABORT);
+  k_event_clear(&gantry_events, EVENT_X_DONE | EVENT_Y_DONE);
 
   return res;
 }
@@ -231,12 +226,12 @@ static enum gantry_result gantry_move_to_cubby(enum gantry_pos pos) {
     before it has veritical clearance.
   */
   axis_move_to_mm_pos(&gantry.x, target->x, MAX_SPEED_X);
-  res = wait_for_axes(gantry.x.done_bit, 15);
+  res = wait_for_axes(gantry.x.done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
   if (res != GANTRY_OK) {
     return res;
   }
   axis_move_to_mm_pos(&gantry.y, target->y, MAX_SPEED_Y);
-  res = wait_for_axes(gantry.y.done_bit, 15);
+  res = wait_for_axes(gantry.y.done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
 
   return res;
 }
@@ -284,11 +279,4 @@ enum gantry_result gantry_move(enum gantry_pos pos) {
   res = pos == POS_HOME ? gantry_move_to_home() : gantry_move_to_cubby(pos);
   atomic_clear(&gantry.busy);
   return res;
-}
-
-void gantry_halt(void) {
-  stepper_stop(gantry.x.stepper);
-  stepper_stop(gantry.y.stepper);
-  k_event_post(&gantry_events, EVENT_ABORT);
-  return;
 }
