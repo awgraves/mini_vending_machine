@@ -1,7 +1,8 @@
 #include "ledstrip.h"
 #include <zephyr/drivers/gpio.h>
 
-#define LED_STRIP_PULSE_WAIT_MS 100
+#define LED_STRIP_ENABLE_PULSE_WAIT_MS 25
+#define LED_STRIP_MODE_PULSE_WAIT_MS 100
 
 static struct gpio_dt_spec ledstrip_enable_pin =
     GPIO_DT_SPEC_GET(DT_NODELABEL(ledstripctrl), enable_gpios);
@@ -45,9 +46,9 @@ static void ledstrip_work_fn(struct k_work *w) {
   // reset the module
   gpio_pin_set_dt(io.mode_pin, 0);
   gpio_pin_set_dt(io.en_pin, 0);
-  k_msleep(75);
+  k_msleep(LED_STRIP_ENABLE_PULSE_WAIT_MS);
   gpio_pin_set_dt(io.en_pin, 1);
-  k_msleep(75);
+  k_msleep(LED_STRIP_ENABLE_PULSE_WAIT_MS);
 
   uint8_t pulse_count = num_pulses[target];
   while (pulse_count > 0) {
@@ -58,9 +59,9 @@ static void ledstrip_work_fn(struct k_work *w) {
       return;
     }
     gpio_pin_set_dt(io.mode_pin, 1);
-    k_msleep(LED_STRIP_PULSE_WAIT_MS);
+    k_msleep(LED_STRIP_MODE_PULSE_WAIT_MS);
     gpio_pin_set_dt(io.mode_pin, 0);
-    k_msleep(LED_STRIP_PULSE_WAIT_MS);
+    k_msleep(LED_STRIP_MODE_PULSE_WAIT_MS);
     pulse_count--;
   }
 
