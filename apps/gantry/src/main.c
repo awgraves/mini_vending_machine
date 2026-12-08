@@ -1,11 +1,7 @@
 #include "can_protocol.h"
 #include "gantry.h"
 #include <zephyr/drivers/can.h>
-#include <zephyr/drivers/gpio.h>
-#include <zephyr/drivers/led.h>
 #include <zephyr/kernel.h>
-
-static const struct led_dt_spec led = LED_DT_SPEC_GET(DT_ALIAS(led0));
 
 const struct device *const can_dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
 

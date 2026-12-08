@@ -1,6 +1,7 @@
 #include "gantry.h"
 #include "steppers.h"
 #include "zephyr/sys/clock.h"
+#include <zephyr/drivers/led.h>
 #include <zephyr/kernel.h>
 
 #define NORMAL_MOVE_TIMEOUT_SECONDS 20
@@ -23,15 +24,17 @@
 #define HOMING_SPEED_X 10
 #define MAX_SPEED_X 50
 
+static const struct led_dt_spec led = LED_DT_SPEC_GET(DT_ALIAS(led0));
+
 struct coords_in_mm {
   uint32_t x;
   uint32_t y;
 };
 
-#define COL_1 308
-#define COL_2 220
-#define COL_3 130
-#define TOP_ROW 175
+#define COL_1 300
+#define COL_2 210
+#define COL_3 120
+#define TOP_ROW 160
 #define BOTTOM_ROW 0
 
 BUILD_ASSERT(COL_1 <= X_AXIS_MAX_DISTANCE_IN_MM, "COL_1 exceeds X travel");
@@ -263,6 +266,7 @@ static void gantry_work_fn(struct k_work *w) {
     req.done_cb(res);
   }
 
+  led_off_dt(&led);
   atomic_clear(&gantry.busy);
 }
 
@@ -274,6 +278,12 @@ int gantry_init(void) {
   int ret;
   if ((ret = steppers_init()) < 0) {
     return ret;
+  }
+
+  if (!led_is_ready_dt(&led)) {
+    // ok if this fails for some reason,
+    // just an indicator light
+    printk("led failed to init\n");
   }
 
   gantry.calibrated = false;
@@ -313,6 +323,7 @@ int gantry_work_submit(enum gantry_pos pos, gantry_done_cb_t done_cb) {
   req.done_cb = done_cb;
 
   // work fn is responsible for clearing busy flag when completed
+  led_on_dt(&led);
   k_work_submit_to_queue(&gantry_work_q, &gantry_work);
 
   return 0;
