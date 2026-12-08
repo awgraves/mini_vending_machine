@@ -42,13 +42,17 @@ void ui_thread_fn(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg2);
   ARG_UNUSED(arg3);
 
-  ui_ctx.active_screen = &home;
+  ui_ctx.active_screen = &home_scr;
   ui_ctx.active_screen->enter();
 
   enum ui_event ev;
   struct screen *next;
   while (1) {
+    // lvgl screen update
+    lv_timer_handler();
+
     if (k_msgq_get(&ui_msgq, &ev, K_NO_WAIT) == 0) {
+      printk("ev num: %d\n", ev);
       // note: skipping the lvgl lock for now since any ui updates
       // are currently handled with native lvgl callbacks
       next = ui_ctx.active_screen->on_event(ev);
@@ -62,8 +66,6 @@ void ui_thread_fn(void *arg1, void *arg2, void *arg3) {
         lv_unlock();
       }
     }
-    // lvgl screen update
-    lv_timer_handler();
     k_msleep(SLEEP_TIME_MS);
   }
 }
@@ -85,3 +87,5 @@ int ui_init(void) {
 
   return 0;
 }
+
+int ui_notify(enum ui_event ev) { return k_msgq_put(&ui_msgq, &ev, K_NO_WAIT); }

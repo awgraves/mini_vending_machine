@@ -5,6 +5,7 @@ enum ui_event {
   UI_EV_ITEM_SELECTED,
   UI_EV_STEP_SUCCESS,
   UI_EV_STEP_TIMEOUT,
+  UI_EV_GO_HOME,
   UI_EV_FAULT,
 };
 
@@ -14,8 +15,8 @@ struct screen {
   void (*exit) (void);
 };
 
-extern struct screen home;
-// extern struct screen dispensing;
+extern struct screen home_scr;
+extern struct screen progress_scr;
 // extern struct screen error;
 
 int ui_init(void);
