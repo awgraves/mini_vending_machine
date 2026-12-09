@@ -47,7 +47,7 @@ void progress_enter(void) {
   }
 
   lv_screen_load(progress_screen);
-  ledstrip_set_mode(LED_MODE_WHITE);
+  ledstrip_set_mode(LED_MODE_RED);
 }
 
 struct screen *progress_on_event(enum ui_event ev) {
