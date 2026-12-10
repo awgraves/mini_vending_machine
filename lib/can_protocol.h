@@ -14,7 +14,7 @@
 */
 #define CAN_MAKE_ID(cls, node) (((cls) << 8) | ((node) << 4))
 #define CAN_MASK_CLASS (0x700) // 3 most significant bits
-#define CAN_MASK_CLASS_AND_NODE (0x7F0) // 8 most significant bits
+#define CAN_MASK_CLASS_AND_NODE (0x7F0) // 7 most significant bits
 
 enum can_class {
   CAN_CLASS_CMD = 0,

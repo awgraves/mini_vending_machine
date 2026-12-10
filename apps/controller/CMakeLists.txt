@@ -6,6 +6,7 @@ project(controller)
 target_sources(app PRIVATE
   src/main.c
   src/ledstrip.c
+  src/vend.c
   src/ui.c
   src/home_screen.c
   src/progress_screen.c

@@ -1,6 +1,7 @@
 #include "can_protocol.h"
 #include "ledstrip.h"
 #include "ui.h"
+#include "vend.h"
 #include <zephyr/drivers/can.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/input/input.h>
@@ -34,9 +35,8 @@ void rx_thread(void *arg1, void *arg2, void *arg3) {
 
   struct can_frame frame;
   enum can_result can_res;
-  char *ok_text = "ok";
-  char *err_text = "ERR";
-  char *res_text;
+
+  struct vend_event ev;
 
   while (1) {
     k_msgq_get(&controller_can_msgq, &frame, K_FOREVER);
@@ -46,12 +46,47 @@ void rx_thread(void *arg1, void *arg2, void *arg3) {
       continue;
     }
 
-    can_res = frame.data[0];
-    res_text = can_res == CAN_RES_OK ? ok_text : err_text;
+    printk("got a can response\n");
 
-    printk("Result received: %s\n raw code: %u\n", res_text, can_res);
+    can_res = frame.data[0];
+
+    // TODO: better logic here
+    if (can_res == CAN_RES_OK) {
+      ev.type = VEND_EV_STEP_RESULT_OK;
+      printk("posting success\n");
+      vend_post(&ev);
+      continue;
+    }
+    if (can_res == CAN_RES_TIMEOUT) {
+      ev.type = VEND_EV_STEP_RESULT_TIMEOUT;
+      printk("posting failure\n");
+      vend_post(&ev);
+      continue;
+    }
   }
 }
+
+int canbus_move_send(enum vend_target target) {
+  struct can_frame f = {
+      .id = CAN_ID_GANTRY_CMD,
+      .dlc = 1,
+      .data = {target + 1}, // TODO: better conversion
+  };
+
+  return can_send(can_dev, &f, K_NO_WAIT, NULL, NULL);
+}
+
+int canbus_dispense_send(enum vend_target target) {
+  struct can_frame f = {
+      .id = CAN_ID_DISPENSE_CMD,
+      .dlc = 1,
+      .data = {target + 1}, // TODO: better conversion
+  };
+
+  return can_send(can_dev, &f, K_NO_WAIT, NULL, NULL);
+}
+
+void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
 
 int main(void) {
   int ret = ledstrip_init();
@@ -64,6 +99,18 @@ int main(void) {
   ret = ui_init();
   if (ret != 0) {
     printk("Display not ready\n");
+    return ret;
+  }
+
+  struct vend_config conf = {
+      .dispense_submit = canbus_dispense_send,
+      .move_submit = canbus_move_send,
+      .vend_done_cb = vend_done_cb,
+  };
+
+  ret = vend_init(&conf);
+  if (ret != 0) {
+    printk("Vend logic failed to init: %d\n", ret);
     return ret;
   }
 
@@ -84,17 +131,27 @@ int main(void) {
     return 0;
   }
 
-  const struct can_filter filter = {
+  const struct can_filter gantry_resp_filter = {
+      .flags = 0U,
+      .id = CAN_ID_GANTRY_RESP,
+      .mask = CAN_MASK_CLASS_AND_NODE,
+  };
+  const struct can_filter dispsen_resp_filter = {
       .flags = 0U,
       .id = CAN_ID_DISPENSE_RESP,
       .mask = CAN_MASK_CLASS_AND_NODE,
   };
 
-  int filter_id =
-      can_add_rx_filter_msgq(can_dev, &controller_can_msgq, &filter);
-  if (filter_id < 0) {
-    printk("Unable to add rx filter [%d]\n", filter_id);
-    return 0;
+  const struct can_filter *filters[] = {&gantry_resp_filter,
+                                        &dispsen_resp_filter};
+
+  for (int i = 0; i < ARRAY_SIZE(filters); i++) {
+    int filter_id =
+        can_add_rx_filter_msgq(can_dev, &controller_can_msgq, filters[i]);
+    if (filter_id < 0) {
+      printk("Unable to add rx filter [%d]\n", filter_id);
+      return 0;
+    }
   }
 
   k_tid_t rx_tid = k_thread_create(
