@@ -92,6 +92,13 @@ static void disp_work_fn(struct k_work *w) {
   }
 
 done:
+  /*
+    Sometimes an item clears the beam,
+    but the coil is just barely still gripping it.
+
+    Letting the motor spin a little extra ensures the item is fully dispensed.
+  */
+  k_msleep(100);
   gpio_pin_set_dt(&c->motor, 0);
 
   if (req.done_cb) {
