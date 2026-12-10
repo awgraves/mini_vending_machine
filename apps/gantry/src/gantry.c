@@ -4,7 +4,7 @@
 #include <zephyr/drivers/led.h>
 #include <zephyr/kernel.h>
 
-#define NORMAL_MOVE_TIMEOUT_SECONDS 20
+#define NORMAL_MOVE_TIMEOUT_SECONDS 30
 
 #define STEPPER_MICRO_STEPS_PER_REV                                            \
   (STEPPER_STEPS_PER_REV * STEPPER_MICRO_STEPS_SETTING)
@@ -19,10 +19,10 @@
   (STEPPER_MICRO_STEPS_PER_REV / X_AXIS_MM_PER_REV)
 #define X_AXIS_MAX_DISTANCE_IN_MM 310
 
-#define HOMING_SPEED_Y 20
-#define MAX_SPEED_Y 70
-#define HOMING_SPEED_X 10
-#define MAX_SPEED_X 50
+#define HOMING_SPEED_Y STEPPER_SPEED_MEDIUM
+#define MAX_SPEED_Y STEPPER_SPEED_FAST
+#define HOMING_SPEED_X STEPPER_SPEED_SLOW
+#define MAX_SPEED_X STEPPER_SPEED_FAST
 
 static const struct led_dt_spec led = LED_DT_SPEC_GET(DT_ALIAS(led0));
 
@@ -238,16 +238,26 @@ static int gantry_move_to_cubby(enum gantry_pos pos) {
   const struct coords_in_mm *target = get_coords_for_position(pos);
 
   /*
-    Note: always move x axis first, then y!
+    Note #1: always move x axis first, then y!
     The basket needs to move left out from underneath the LCD front panel
     before it has veritical clearance.
+
+
+    Note #2: move from cubby peer to peer should be just as slow as if moving
+    home. These types of moves occur when there is already a payload in the
+    basket.
   */
-  axis_move_to_mm_pos(&gantry.x, target->x, MAX_SPEED_X);
+  // a non-zero curr X axis indicates we're at a cubby
+  bool currently_at_cubby = get_curr_axis_pos_in_mm(&gantry.x) != 0;
+  uint8_t x_move_speed = currently_at_cubby ? HOMING_SPEED_X : MAX_SPEED_X;
+  uint8_t y_move_speed = currently_at_cubby ? HOMING_SPEED_Y : MAX_SPEED_Y;
+
+  axis_move_to_mm_pos(&gantry.x, target->x, x_move_speed);
   res = wait_for_axes(gantry.x.done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
   if (res != 0) {
     return res;
   }
-  axis_move_to_mm_pos(&gantry.y, target->y, MAX_SPEED_Y);
+  axis_move_to_mm_pos(&gantry.y, target->y, y_move_speed);
   res = wait_for_axes(gantry.y.done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
 
   return res;

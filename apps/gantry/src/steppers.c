@@ -240,7 +240,7 @@ void log_err(const struct stepper *stepper, const char *msg) {
 }
 
 static inline bool is_valid_speed(uint8_t speed) {
-  return (speed > 0 && speed <= 100);
+  return (speed >= STEPPER_SPEED_SLOW && speed <= STEPPER_SPEED_FAST);
 }
 
 /*
@@ -337,13 +337,18 @@ int stepper_run_until_limit_hit(struct stepper *s, uint8_t speed) {
   return 0;
 }
 
-int stepper_set_speed(struct stepper *s, uint8_t speed) {
+const uint64_t ns_interval_lut[NUM_STEPPER_SPEEDS] = {
+    [STEPPER_SPEED_SLOW] = 250000ULL,   // 20 revs per second
+    [STEPPER_SPEED_MEDIUM] = 187500ULL, // 30 revs per second
+    [STEPPER_SPEED_FAST] = 125000ULL,   // 40 revs per second
+};
+
+int stepper_set_speed(struct stepper *s, enum stepper_speed speed) {
   if (!is_valid_speed(speed)) {
     return -EINVAL;
   }
 
-  uint64_t ns_interval = get_microstep_interval(speed);
-  return stepper_ctrl_set_microstep_interval(s->ctrl, ns_interval);
+  return stepper_ctrl_set_microstep_interval(s->ctrl, ns_interval_lut[speed]);
 }
 
 int stepper_move_steps(struct stepper *s, int32_t micro_steps) {
