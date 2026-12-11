@@ -45,6 +45,7 @@ struct sequence sequence_table[6] = {[VEND_ITEM_A] = SEQUENCE_INIT(a_steps),
                                      [VEND_ITEM_D] = SEQUENCE_INIT(d_steps),
                                      [VEND_ITEM_E] = SEQUENCE_INIT(e_steps),
                                      [VEND_ITEM_F] = SEQUENCE_INIT(f_steps)};
+#define VEND_STEP_PAUSE_MS 500
 
 // ---------------
 // ---- State ----
@@ -142,6 +143,9 @@ static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
       // TODO: double check the step type
     case VEND_EV_STEP_RESULT_TIMEOUT:
       // NOTE: temporary, handle this better
+      if (ev.payload == STEP_TYPE_DISPENSE) {
+        k_msleep(VEND_STEP_PAUSE_MS);
+      }
       curr_step_num++;
       execute_current_step();
       break;

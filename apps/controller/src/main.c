@@ -47,12 +47,18 @@ void rx_thread(void *arg1, void *arg2, void *arg3) {
     }
 
     printk("got a can response\n");
+    enum can_node n = ((frame.id & CAN_MASK_NODE) >> CAN_MASK_NODE_SHIFT);
 
     can_res = frame.data[0];
 
     // TODO: better logic here
     if (can_res == CAN_RES_OK) {
       ev.type = VEND_EV_STEP_RESULT_OK;
+      if (n == CAN_NODE_GANTRY) {
+        ev.payload = STEP_TYPE_MOVE;
+      } else if (n == CAN_NODE_DISPENSER) {
+        ev.payload = STEP_TYPE_DISPENSE;
+      }
       printk("posting success\n");
       vend_post(&ev);
       continue;

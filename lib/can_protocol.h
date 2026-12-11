@@ -12,7 +12,9 @@
   Lowest value ID on the bus always wins arbitration.
   Therefore, lower numbered classes / nodes are prioritized.
 */
-#define CAN_MAKE_ID(cls, node) (((cls) << 8) | ((node) << 4))
+#define CAN_MASK_NODE (0xF0)
+#define CAN_MASK_NODE_SHIFT 4
+#define CAN_MAKE_ID(cls, node) (((cls) << 8) | ((node) << CAN_MASK_NODE_SHIFT))
 #define CAN_MASK_CLASS (0x700) // 3 most significant bits
 #define CAN_MASK_CLASS_AND_NODE (0x7F0) // 7 most significant bits
 
