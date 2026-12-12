@@ -22,7 +22,10 @@ void fault_set_notify_cb(fault_notify_cb_t cb) { notify_cb = cb; }
 
 void fault_set(enum fault_id id) {
   const struct fault *f = &fault_lut[id];
-  atomic_ptr_set(&curr_fault, (void *)f);
+  if (!atomic_ptr_cas(&curr_fault, NULL, (void *)f)) {
+    // a fault was already latched, so ignore
+    return;
+  }
 
   if (notify_cb) {
     notify_cb(f);

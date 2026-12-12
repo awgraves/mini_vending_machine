@@ -89,9 +89,18 @@ static void step_submit(struct step *s) {
   }
 }
 
-void execute_current_step(void) {
+static bool get_current_step_type(enum step_type *s_type) {
+  if (!curr_sequence || curr_step_num >= curr_sequence->num_steps) {
+    return false;
+  }
+
+  *s_type = curr_sequence->steps[curr_step_num]->type;
+  return true;
+}
+
+static void execute_current_step(void) {
   if (curr_req_item < 0) {
-    // no item requested
+    // no item requested, ignore this event
     return;
   }
 
@@ -109,6 +118,12 @@ void execute_current_step(void) {
 }
 
 static void handle_new_item_request(enum vend_item item) {
+  if (!is_valid_item(item)) {
+    printk("Invalid vend item requested: %d\n", item);
+    fault_set(FAULT_VEND_INVALID_ITEM_REQUEST);
+    return;
+  }
+
   atomic_set(&curr_req_item, item);
   curr_sequence = &sequence_table[curr_req_item];
   curr_step_num = 0;
@@ -120,6 +135,45 @@ static void handle_cancel(void) {
   execute_current_step();
 }
 
+static void handle_step_result_ok(void) {
+  enum step_type s_type;
+  if (!get_current_step_type(&s_type)) {
+    return; // do nothing
+  }
+
+  if (s_type == STEP_TYPE_DISPENSE) {
+    k_msleep(VEND_STEP_PAUSE_MS);
+  }
+  curr_step_num++;
+  execute_current_step();
+}
+
+static void handle_timeout_reported(void) {
+  enum step_type s_type;
+  if (!get_current_step_type(&s_type)) {
+    return; // do nothing
+  }
+
+  if (s_type == STEP_TYPE_DISPENSE) {
+    fault_set(FAULT_DISPENSER_TIMEOUT_REPORTED);
+  } else if (s_type == STEP_TYPE_MOVE) {
+    fault_set(FAULT_GANTRY_TIMEOUT_REPORTED);
+  }
+}
+
+static void handle_io_err_reported(void) {
+  enum step_type s_type;
+  if (!get_current_step_type(&s_type)) {
+    return; // do nothing
+  }
+
+  if (s_type == STEP_TYPE_MOVE) {
+    fault_set(FAULT_GANTRY_IO_ERROR);
+  } else if (s_type == STEP_TYPE_DISPENSE) {
+    fault_set(FAULT_DISPENSER_IO_ERROR);
+  }
+}
+
 static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg1);
   ARG_UNUSED(arg2);
@@ -129,7 +183,6 @@ static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
   while (1) {
     k_msgq_get(&vend_msgq, &ev, K_FOREVER);
 
-    // Note: all payloads are pre-vetted in vend_post fn
     switch (ev.type) {
     case VEND_EV_ITEM_REQUESTED:
       handle_new_item_request(ev.payload);
@@ -141,20 +194,16 @@ static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
       execute_current_step();
       break;
     case VEND_EV_STEP_RESULT_OK:
-      if (ev.payload == STEP_TYPE_DISPENSE) {
-        k_msleep(VEND_STEP_PAUSE_MS);
-      }
-      curr_step_num++;
-      execute_current_step();
+      handle_step_result_ok();
       break;
-    case VEND_EV_STEP_RESULT_TIMEOUT:
-      if (ev.payload == STEP_TYPE_DISPENSE) {
-        fault_set(FAULT_DISPENSE_TIMEOUT);
-        break;
-      } else if (ev.payload == STEP_TYPE_MOVE) {
-        fault_set(FAULT_GANTRY_TIMEOUT);
-        break;
-      }
+    case VEND_EV_STEP_RESULT_TIMEOUT_REPORTED:
+      handle_timeout_reported();
+      break;
+    case VEND_EV_STEP_RESULT_IO_ERR_REPORTED:
+      handle_io_err_reported();
+      break;
+    default:
+      break;
     }
   }
 }
@@ -178,8 +227,5 @@ int vend_init(struct vend_config *config) {
 };
 
 int vend_post(struct vend_event *ev) {
-  if (ev->type == VEND_EV_ITEM_REQUESTED && !is_valid_item(ev->payload)) {
-    return -EINVAL;
-  }
   return k_msgq_put(&vend_msgq, ev, K_NO_WAIT);
 };

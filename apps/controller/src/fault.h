@@ -5,8 +5,12 @@
   X(FAULT_VEND_INIT_FAILED, SEVERITY_FATAL, "Vend logic failed to init.", "Serial debugging required."), \
   X(FAULT_CAN_INIT_FAILED, SEVERITY_FATAL, "CAN initialization failed on controller node.", "Serial debugging required."), \
   X(FAULT_CAN_THREAD_INIT_FAILED, SEVERITY_FATAL, "CAN thread init failed on controller.", "Serial debugging required."), \
-  X(FAULT_GANTRY_TIMEOUT, SEVERITY_ERROR, "Gantry move timed out!", "Clear any obstacles and ensure motor cables are properly connected."), \
-  X(FAULT_DISPENSE_TIMEOUT, SEVERITY_WARN, "Dispense timed out!", "Check this cubby's rear cable connection or restock if empty."),
+  X(FAULT_CAN_TX_FAILED, SEVERITY_FATAL, "Controller failed to send over CAN.", "Check the CAN connections.\nSerial debugging may be required."), \
+  X(FAULT_GANTRY_TIMEOUT_REPORTED, SEVERITY_ERROR, "Gantry move timed out!", "Clear any obstacles and ensure motor cables are properly connected."), \
+  X(FAULT_DISPENSER_TIMEOUT_REPORTED, SEVERITY_WARN, "An item may not have dispensed.", "Check this cubby's rear cable connection or restock if empty."), \
+  X(FAULT_GANTRY_IO_ERROR, SEVERITY_FATAL, "Gantry reported an IO error.", "Check the limit switch connections."), \
+  X(FAULT_DISPENSER_IO_ERROR, SEVERITY_FATAL, "Dispenser reported an IO error.", "Check this cubby's rear cable connection. It may also be a bad IR beam or motor."), \
+  X(FAULT_VEND_INVALID_ITEM_REQUEST, SEVERITY_FATAL, "Vend controller received unknown item ID.", "Serial debugging required."), \
 
 enum fault_id {
   #define X(id, sev, desc, hint) id
@@ -36,9 +40,10 @@ void fault_set_notify_cb(fault_notify_cb_t cb);
 
 
 /*
-  Fault get/set/clear functions are ISR and thread safe
+  Fault get/set/clear functions are ISR and thread safe,
+  but only 1 fault can be set at time.
+  Subsequent faults are ignored.
 */
-
 void fault_set(enum fault_id);
 
 // fault_get may return a null pointer if no fault currently set 

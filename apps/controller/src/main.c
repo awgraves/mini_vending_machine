@@ -20,17 +20,33 @@ CAN_MSGQ_DEFINE(controller_can_msgq, 10);
 struct k_thread rx_thread_data;
 
 void tx_irq_callback(const struct device *dev, int error, void *arg) {
-  char *sender = (char *)arg;
-
   ARG_UNUSED(dev);
 
   if (error != 0) {
-    printk("Callback! error-code: %d\nSender: %s\n", error, sender);
+    printk("CAN tx failed. Error code: %d\n", error);
+    fault_set(FAULT_CAN_TX_FAILED);
   }
 }
 
-static inline enum step_type step_type_from_can_node(int node) {
-  return node == CAN_NODE_GANTRY ? STEP_TYPE_MOVE : STEP_TYPE_DISPENSE;
+static bool build_vend_event_from_can_frame(struct vend_event *ev,
+                                            struct can_frame *frame) {
+
+  enum can_result can_res = frame->data[0];
+  switch (can_res) {
+  case CAN_RES_OK:
+    ev->type = VEND_EV_STEP_RESULT_OK;
+    break;
+  case CAN_RES_TIMEOUT:
+    ev->type = VEND_EV_STEP_RESULT_TIMEOUT_REPORTED;
+    break;
+  case CAN_RES_ERR_IO:
+    ev->type = VEND_EV_STEP_RESULT_IO_ERR_REPORTED;
+    break;
+  default:
+    return false; // unknown or invalid response type
+  }
+
+  return true;
 }
 
 static void rx_thread(void *arg1, void *arg2, void *arg3) {
@@ -39,8 +55,6 @@ static void rx_thread(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg3);
 
   struct can_frame frame;
-  enum can_result can_res;
-
   struct vend_event ev;
 
   while (1) {
@@ -52,24 +66,10 @@ static void rx_thread(void *arg1, void *arg2, void *arg3) {
     }
 
     printk("got a can response\n");
-    enum can_node n = ((frame.id & CAN_MASK_NODE) >> CAN_MASK_NODE_SHIFT);
 
-    can_res = frame.data[0];
-
-    // TODO: better logic here
-    if (can_res == CAN_RES_OK) {
-      ev.type = VEND_EV_STEP_RESULT_OK;
-      ev.payload = step_type_from_can_node(n);
-      printk("posting success to vend logic\n");
+    if (build_vend_event_from_can_frame(&ev, &frame)) {
       vend_post(&ev);
-      continue;
-    }
-    if (can_res == CAN_RES_TIMEOUT) {
-      ev.type = VEND_EV_STEP_RESULT_TIMEOUT;
-      ev.payload = step_type_from_can_node(n);
-      printk("posting failure to vend logic\n");
-      vend_post(&ev);
-      continue;
+      printk("posting an event to vend logic\n");
     }
   }
 }
@@ -94,9 +94,9 @@ int canbus_dispense_send(enum vend_target target) {
   return can_send(can_dev, &f, K_NO_WAIT, NULL, NULL);
 }
 
-void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
+static void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
 
-void handle_fault_set(const struct fault *f) {
+static void handle_fault_set(const struct fault *f) {
   if (f->level >= 0) {
     ui_notify(UI_EV_FAULT);
   }
