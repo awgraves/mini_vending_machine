@@ -39,8 +39,10 @@ enum vend_event_type {
   
   /* Step Results */
   VEND_EV_STEP_RESULT_OK,
-  VEND_EV_STEP_RESULT_TIMEOUT_REPORTED, // reported by the requested dependency
-  VEND_EV_STEP_RESULT_IO_ERR_REPORTED, // same as above
+  VEND_EV_STEP_RESULT_BAD_ARG,
+  VEND_EV_STEP_RESULT_BUSY,
+  VEND_EV_STEP_RESULT_TIMEOUT_REPORTED,
+  VEND_EV_STEP_RESULT_IO_ERR,
 
   // TODO: internal timeout handle?
 };

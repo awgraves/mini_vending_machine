@@ -148,6 +148,32 @@ static void handle_step_result_ok(void) {
   execute_current_step();
 }
 
+static void handle_step_result_bad_arg(void) {
+  enum step_type s_type;
+  if (!get_current_step_type(&s_type)) {
+    return; // do nothing
+  }
+
+  if (s_type == STEP_TYPE_MOVE) {
+    fault_set(FAULT_GANTRY_BAD_ARG);
+  } else if (s_type == STEP_TYPE_DISPENSE) {
+    fault_set(FAULT_DISPENSER_BAD_ARG);
+  }
+}
+
+static void handle_step_result_busy(void) {
+  enum step_type s_type;
+  if (!get_current_step_type(&s_type)) {
+    return; // do nothing
+  }
+
+  if (s_type == STEP_TYPE_MOVE) {
+    fault_set(FAULT_GANTRY_BUSY);
+  } else if (s_type == STEP_TYPE_DISPENSE) {
+    fault_set(FAULT_DISPENSER_BUSY);
+  }
+}
+
 static void handle_timeout_reported(void) {
   enum step_type s_type;
   if (!get_current_step_type(&s_type)) {
@@ -161,7 +187,7 @@ static void handle_timeout_reported(void) {
   }
 }
 
-static void handle_io_err_reported(void) {
+static void handle_io_err(void) {
   enum step_type s_type;
   if (!get_current_step_type(&s_type)) {
     return; // do nothing
@@ -196,11 +222,17 @@ static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
     case VEND_EV_STEP_RESULT_OK:
       handle_step_result_ok();
       break;
+    case VEND_EV_STEP_RESULT_BAD_ARG:
+      handle_step_result_bad_arg();
+      break;
+    case VEND_EV_STEP_RESULT_BUSY:
+      handle_step_result_busy();
+      break;
     case VEND_EV_STEP_RESULT_TIMEOUT_REPORTED:
       handle_timeout_reported();
       break;
-    case VEND_EV_STEP_RESULT_IO_ERR_REPORTED:
-      handle_io_err_reported();
+    case VEND_EV_STEP_RESULT_IO_ERR:
+      handle_io_err();
       break;
     default:
       break;

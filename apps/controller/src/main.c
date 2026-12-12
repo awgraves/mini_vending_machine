@@ -36,11 +36,17 @@ static bool build_vend_event_from_can_frame(struct vend_event *ev,
   case CAN_RES_OK:
     ev->type = VEND_EV_STEP_RESULT_OK;
     break;
+  case CAN_RES_BAD_ARG:
+    ev->type = VEND_EV_STEP_RESULT_BAD_ARG;
+    break;
+  case CAN_RES_BUSY:
+    ev->type = VEND_EV_STEP_RESULT_BUSY;
+    break;
   case CAN_RES_TIMEOUT:
     ev->type = VEND_EV_STEP_RESULT_TIMEOUT_REPORTED;
     break;
   case CAN_RES_ERR_IO:
-    ev->type = VEND_EV_STEP_RESULT_IO_ERR_REPORTED;
+    ev->type = VEND_EV_STEP_RESULT_IO_ERR;
     break;
   default:
     return false; // unknown or invalid response type
