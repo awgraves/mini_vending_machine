@@ -8,8 +8,8 @@
   X(FAULT_CAN_TX_FAILED, SEVERITY_FATAL, "Controller failed to send over CAN.", "Check the CAN connections.\nSerial debugging may be required."), \
   X(FAULT_GANTRY_TIMEOUT_REPORTED, SEVERITY_ERROR, "Gantry move timed out!", "Clear any obstacles and ensure motor cables are properly connected."), \
   X(FAULT_DISPENSER_TIMEOUT_REPORTED, SEVERITY_WARN, "An item may not have dispensed.", "Check this cubby's rear cable connection or restock if empty."), \
+  X(FAULT_DISPENSER_IO_ERROR, SEVERITY_WARN, "Dispenser reported an IO error.", "The IR LED may not be working properly, or the motor may be broken."), \
   X(FAULT_GANTRY_IO_ERROR, SEVERITY_FATAL, "Gantry reported an IO error.", "Check the limit switch connections."), \
-  X(FAULT_DISPENSER_IO_ERROR, SEVERITY_FATAL, "Dispenser reported an IO error.", "Check this cubby's rear cable connection. It may also be a bad IR beam or motor."), \
   X(FAULT_VEND_INVALID_ITEM_REQUEST, SEVERITY_FATAL, "Vend controller received unknown item ID.", "Serial debugging required."), \
 
 enum fault_id {

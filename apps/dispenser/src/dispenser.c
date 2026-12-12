@@ -3,7 +3,7 @@
 #include <zephyr/drivers/led.h>
 #include <zephyr/kernel.h>
 
-#define WAIT_MAX_MS 5000
+#define PHASE_WAIT_MAX_MS 3000
 
 struct cubby {
   const struct gpio_dt_spec motor;
@@ -22,14 +22,14 @@ static const struct cubby cubbies[NUM_CUBBIES] = {
 static const struct led_dt_spec led = LED_DT_SPEC_GET(DT_ALIAS(led));
 
 enum phase {
-  MOVE_UNTIL_BAR_BREAKS_BEAM,
-  MOVE_UNTIL_BAR_CLEARS_BEAM,
+  MOVE_UNTIL_ITEM_BREAKS_BEAM,
+  MOVE_UNTIL_ITEM_CLEARS_BEAM,
   STOP,
 };
 
 static const int next_phase_beam_cond[2] = {
-    [MOVE_UNTIL_BAR_BREAKS_BEAM] = 1,
-    [MOVE_UNTIL_BAR_CLEARS_BEAM] = 0,
+    [MOVE_UNTIL_ITEM_BREAKS_BEAM] = 1,
+    [MOVE_UNTIL_ITEM_CLEARS_BEAM] = 0,
 };
 
 #define DISP_STACK_SIZE 1024
@@ -66,21 +66,35 @@ static void disp_work_fn(struct k_work *w) {
   const struct cubby *c = &cubbies[req.target];
 
   int beam_broken = poll_beam(&c->beam);
-  enum phase curr_phase =
-      beam_broken ? MOVE_UNTIL_BAR_CLEARS_BEAM : MOVE_UNTIL_BAR_BREAKS_BEAM;
+  enum phase starting_phase;
+  enum phase curr_phase;
+  starting_phase = curr_phase =
+      beam_broken ? MOVE_UNTIL_ITEM_CLEARS_BEAM : MOVE_UNTIL_ITEM_BREAKS_BEAM;
 
   gpio_pin_set_dt(&c->motor, 1);
 
   int res = 0;
 
-  k_timepoint_t deadline = sys_timepoint_calc(K_MSEC(WAIT_MAX_MS));
-
   while (curr_phase < STOP) {
     bool cond_to_proceed = next_phase_beam_cond[curr_phase];
 
+    k_timepoint_t deadline = sys_timepoint_calc(K_MSEC(PHASE_WAIT_MAX_MS));
+
     while (beam_broken != cond_to_proceed) {
       if (sys_timepoint_expired(deadline)) {
-        res = -ETIMEDOUT;
+        /*
+          if we timeout during a "move until item clears beam" phase,
+          the IR LED is likely broken, or the motor may not be functioning.
+
+          if we timeout during a "move until item breaks beam" phase,
+          the entire cubby cable may not be connected, or the cubby might not
+          have any items in it.
+        */
+        if (curr_phase == MOVE_UNTIL_ITEM_CLEARS_BEAM) {
+          res = -EIO;
+        } else {
+          res = -ETIMEDOUT;
+        }
         goto done;
       }
 
@@ -98,7 +112,7 @@ done:
 
     Letting the motor spin a little extra ensures the item is fully dispensed.
   */
-  k_msleep(100);
+  k_msleep(50);
   gpio_pin_set_dt(&c->motor, 0);
 
   if (req.done_cb) {

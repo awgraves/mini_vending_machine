@@ -12,7 +12,10 @@ enum cubby_id {
 
 int dispenser_init(void);
 
-// results are 0 if item successfully dispensed or -ETIMEDOUT if not
+// results are:
+// 0 if item successfully dispensed
+// -ETIMEDOUT if beam broken signal never arrives in time
+// -EIO if IR beam indicates a block but never clears: motor may not be working or IR LED is broken
 typedef void (*dispenser_done_cb_t)(int err);
 
 // dispenser_work_submit returns 0 if accepted, or -EBUSY if not.
