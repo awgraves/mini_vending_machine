@@ -116,8 +116,8 @@ static void handle_new_item_request(enum vend_item item) {
 }
 
 static void handle_cancel(void) {
-  curr_req_item = -1;
-  move_submit(VEND_TARGET_HOME);
+  curr_step_num = curr_sequence->num_steps - 1;
+  execute_current_step();
 }
 
 static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {

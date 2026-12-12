@@ -97,7 +97,7 @@ int canbus_dispense_send(enum vend_target target) {
 void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
 
 void handle_fault_set(const struct fault *f) {
-  if (f->level >= SEVERITY_ERROR) {
+  if (f->level >= 0) {
     ui_notify(UI_EV_FAULT);
   }
 };
@@ -182,9 +182,6 @@ int main(void) {
     printk("ERROR spawning rx thread\n");
     fault_set(FAULT_CAN_THREAD_INIT_FAILED);
   }
-
-  // TEMP test code
-  fault_set(FAULT_VEND_INIT_FAILED);
 
   // safe to exit main
   printk("done setup\n");

@@ -1,5 +1,7 @@
+#include "fault.h"
 #include "ledstrip.h"
 #include "ui.h"
+#include "vend.h"
 #include <lvgl.h>
 
 /*
@@ -8,20 +10,10 @@
 
 static bool initialized = false;
 static lv_obj_t *progress_screen;
+static lv_obj_t *title_text;
 
-static void btn_handler(lv_event_t *e) {
-  ui_notify(UI_EV_GO_HOME);
-
-  // struct can_frame frame = {
-  //     .flags = 0,
-  //     .id = CAN_ID_GANTRY_CMD,
-  //     .dlc = 1,
-  //     .data = {b->target},
-  // };
-
-  /* This sending call is non blocking. */
-  // can_send(can_dev, &frame, K_NO_WAIT, tx_irq_callback, "Button click");
-}
+static const char *dispense_title_text = "Dispensing...";
+static const char *canceled_title_text = "CANCELED";
 
 /*
   Public API
@@ -31,29 +23,37 @@ void progress_enter(void) {
   if (!initialized) {
     progress_screen = lv_obj_create(NULL);
 
-    lv_obj_t *btn = lv_button_create(progress_screen);
-    lv_obj_align(btn, LV_ALIGN_CENTER, 0, 0);
-    // lv_obj_align(btn, b->align, b->x_offset, b->y_offset);
-    // lv_obj_set_size(btn, 150, 100);
-    // lv_obj_add_event_cb(btn, btn_handler, LV_EVENT_CLICKED, b);
-
-    lv_obj_t *label = lv_label_create(btn);
-    lv_label_set_text_fmt(label, "Back to Home");
-    lv_obj_center(label);
-
-    lv_obj_add_event_cb(btn, btn_handler, LV_EVENT_CLICKED, NULL);
+    title_text = lv_label_create(progress_screen);
+    lv_obj_center(title_text);
 
     initialized = true;
   }
+
+  lv_label_set_text(title_text, dispense_title_text);
 
   lv_screen_load(progress_screen);
   ledstrip_set_mode(LED_MODE_RED);
 }
 
 struct screen *progress_on_event(enum ui_event ev) {
+  struct vend_event v;
+
   switch (ev) {
   case UI_EV_GO_HOME:
     return &home_scr;
+  case UI_EV_CANCEL_REQUESTED:
+    lv_label_set_text(title_text, canceled_title_text);
+    v.type = VEND_EV_CANCEL_REQUESTED;
+    v.payload = 0;
+    fault_clear();
+    vend_post(&v);
+    return NULL;
+  case UI_EV_RETRY_REQUESTED:
+    v.type = VEND_EV_RETRY_REQUESTED;
+    v.payload = 0;
+    fault_clear();
+    vend_post(&v);
+    return NULL;
   default:
     return NULL;
   }

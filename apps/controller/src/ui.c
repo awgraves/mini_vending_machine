@@ -44,9 +44,35 @@ static struct {
 
 static lv_obj_t *fault_dialog_box;
 
-static void close_btn_handler(lv_event_t *e) {
-  fault_clear();
+static void dialog_retry_btn_handler(lv_event_t *e) {
+  ui_notify(UI_EV_RETRY_REQUESTED);
+  // Note that the screen logic will need to clear the fault
+  // after it decides what to do with it.
   lv_msgbox_close(fault_dialog_box);
+}
+
+static void dialog_cancel_btn_handler(lv_event_t *e) {
+  ui_notify(UI_EV_CANCEL_REQUESTED);
+  // Note that the screen logic will need to clear the fault
+  // after it decides what to do with it.
+  lv_msgbox_close(fault_dialog_box);
+}
+
+static const char *warn_title = "Hmm...";
+static const char *error_title = "Whoops!";
+static const char *fatal_title = "FATAL";
+
+static const char *get_dialog_title(enum severity s) {
+  switch (s) {
+  case SEVERITY_WARN:
+    return warn_title;
+  case SEVERITY_ERROR:
+    return error_title;
+  case SEVERITY_FATAL:
+    return fatal_title;
+  default:
+    return fatal_title;
+  }
 }
 
 static void render_fault_dialog(void) {
@@ -55,27 +81,44 @@ static void render_fault_dialog(void) {
     return;
   }
 
+  printk("should render dialog\n");
+
   fault_dialog_box =
       lv_msgbox_create(NULL); // top level element above any screen
   lv_obj_set_style_text_font(fault_dialog_box, &lv_font_montserrat_16, 0);
 
-  lv_msgbox_add_title(fault_dialog_box, "Whoops!");
-  // lv_obj_set_style_text_font(closebtn, &lv_font_montserrat_16, 0);
+  // lv_obj_t *backdrop = lv_obj_get_parent(fault_dialog_box);
+  // lv_obj_set_style_bg_opa(backdrop, LV_OPA_COVER, 0);
+
+  lv_msgbox_add_title(fault_dialog_box, get_dialog_title(f->level));
 
   lv_msgbox_add_text_fmt(fault_dialog_box, "%s\n\n%s", f->description, f->hint);
 
-  // TODO: coniditionally render buttons based on severity
+  if (f->level == SEVERITY_WARN || f->level == SEVERITY_ERROR) {
+    lv_obj_t *retry_btn =
+        lv_msgbox_add_footer_button(fault_dialog_box, "Retry");
+    lv_obj_add_event_cb(retry_btn, dialog_retry_btn_handler, LV_EVENT_CLICKED,
+                        NULL);
+  }
 
-  lv_obj_t *close_btn = lv_msgbox_add_footer_button(fault_dialog_box, "Okay");
-  lv_obj_add_event_cb(close_btn, close_btn_handler, LV_EVENT_CLICKED, NULL);
+  if (f->level == SEVERITY_WARN) {
+    lv_obj_t *cancel_btn =
+        lv_msgbox_add_footer_button(fault_dialog_box, "Cancel");
+    lv_obj_add_event_cb(cancel_btn, dialog_cancel_btn_handler, LV_EVENT_CLICKED,
+                        NULL);
+  }
 
-  // lv_obj_t *closebtn = lv_msgbox_add_close_button(fault_dialog_box);
+  // no buttons for a fatal fault
 }
 
 // -------------------
 // ---- UI Thread ----
 // -------------------
 
+/*
+  UI thread is the only thread that touches lvgl elements.
+  This keeps UI updates synchronous; no concurrent lvgl locking required.
+*/
 void ui_thread_fn(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg1);
   ARG_UNUSED(arg2);
@@ -91,21 +134,15 @@ void ui_thread_fn(void *arg1, void *arg2, void *arg3) {
     lv_timer_handler();
 
     if (k_msgq_get(&ui_msgq, &ev, K_NO_WAIT) == 0) {
-      // fault dialog relies on global fault data
-      // no screen needs to process separately.
+      // fault dialog logic sits above any screen
       if (ev == UI_EV_FAULT) {
         render_fault_dialog();
       } else {
         next = ui_ctx.active_screen->on_event(ev);
         if (next) {
-          // locking probably not required
-          // since all updates are happening sequentially in this single
-          // UI thread
-          // lv_lock();
           ui_ctx.active_screen->exit();
           ui_ctx.active_screen = next;
           ui_ctx.active_screen->enter();
-          // lv_unlock();
         }
       }
     }

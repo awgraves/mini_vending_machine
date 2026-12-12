@@ -5,8 +5,8 @@
   X(FAULT_VEND_INIT_FAILED, SEVERITY_FATAL, "Vend logic failed to init.", "Serial debugging required."), \
   X(FAULT_CAN_INIT_FAILED, SEVERITY_FATAL, "CAN initialization failed on controller node.", "Serial debugging required."), \
   X(FAULT_CAN_THREAD_INIT_FAILED, SEVERITY_FATAL, "CAN thread init failed on controller.", "Serial debugging required."), \
-  X(FAULT_GANTRY_TIMEOUT, SEVERITY_ERROR, "Gantry move timed out.", "Clear any obstacles and ensure motor cables are properly connected."), \
-  X(FAULT_DISPENSE_TIMEOUT, SEVERITY_ERROR, "Dispenser timed out.", "Refill the cubby if empty, otherwise check its rear cable is secured."),
+  X(FAULT_GANTRY_TIMEOUT, SEVERITY_ERROR, "Gantry move timed out!", "Clear any obstacles and ensure motor cables are properly connected."), \
+  X(FAULT_DISPENSE_TIMEOUT, SEVERITY_WARN, "Dispense timed out!", "Check this cubby's rear cable connection or restock if empty."),
 
 enum fault_id {
   #define X(id, sev, desc, hint) id
@@ -16,8 +16,9 @@ enum fault_id {
 };
 
 enum severity {
-  SEVERITY_ERROR, // recoverable with retry
-  SEVERITY_FATAL,
+  SEVERITY_WARN, // can be dismissed (cancelled) or retried
+  SEVERITY_ERROR, // recoverable with retry, no cancel allowed
+  SEVERITY_FATAL, // no retry or cancel
 };
 
 struct fault {
