@@ -9,16 +9,16 @@ struct button {
   lv_align_t align;
   int32_t x_offset;
   int32_t y_offset;
-  uint32_t cnt;
 };
 
 #define BUTTON(NAME, TARGET, ALIGN, X, Y)                                      \
-  {.name = NAME,                                                               \
-   .target = TARGET,                                                           \
-   .align = ALIGN,                                                             \
-   .x_offset = X,                                                              \
-   .y_offset = Y,                                                              \
-   .cnt = 0}
+  {                                                                            \
+      .name = NAME,                                                            \
+      .target = TARGET,                                                        \
+      .align = ALIGN,                                                          \
+      .x_offset = X,                                                           \
+      .y_offset = Y,                                                           \
+  }
 
 static struct button buttons[] = {
     BUTTON("A", VEND_ITEM_A, LV_ALIGN_TOP_LEFT, 10, 10),
@@ -32,12 +32,6 @@ static struct button buttons[] = {
 
 static void btn_handler(lv_event_t *e) {
   struct button *b = (struct button *)lv_event_get_user_data(e);
-
-  b->cnt++; // reminder to self, not thread safe!
-
-  lv_obj_t *obj = lv_event_get_target_obj(e);
-  lv_obj_t *label = lv_obj_get_child(obj, 0);
-  lv_label_set_text_fmt(label, "%s: %u", b->name, b->cnt);
 
   struct vend_event ev = {
       .type = VEND_EV_ITEM_REQUESTED,
@@ -54,6 +48,8 @@ static void btn_handler(lv_event_t *e) {
 static bool initialized = false;
 static lv_obj_t *home_screen;
 
+// static const char *btn_map[] = {"A", "B", "C", "\n", "D", "E", "F", NULL};
+
 /*
   Public API
 */
@@ -62,15 +58,28 @@ void home_enter(void) {
   if (!initialized) {
     home_screen = lv_obj_create(NULL);
 
+    // lv_obj_t *matrix = lv_buttonmatrix_create(home_screen);
+    // lv_obj_align(matrix, LV_ALIGN_TOP_MID, 0, 10);
+    // lv_obj_set_size(matrix, 460, 250);
+    // lv_buttonmatrix_set_map(matrix, btn_map);
+
+    // static lv_style_t btn_style;
+    // lv_style_init(&btn_style);
+    // 0xfb382b redish
+    // lv_style_set_bg_color(&btn_style, lv_color_hex(0x4f4b4b));
+    // lv_style_set_border_width(&style1, 2);
+
     for (int i = 0; i < NUM_BUTTONS; i++) {
       struct button *b = &buttons[i];
       lv_obj_t *btn = lv_button_create(home_screen);
+      // lv_obj_add_style(btn, &btn_style, 0);
+
       lv_obj_align(btn, b->align, b->x_offset, b->y_offset);
       lv_obj_set_size(btn, 150, 100);
       lv_obj_add_event_cb(btn, btn_handler, LV_EVENT_CLICKED, b);
 
       lv_obj_t *label = lv_label_create(btn);
-      lv_label_set_text_fmt(label, "%s: %d", b->name, b->cnt);
+      lv_label_set_text_static(label, b->name);
       lv_obj_center(label);
     }
 

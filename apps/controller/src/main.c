@@ -1,4 +1,5 @@
 #include "can_protocol.h"
+#include "fault.h"
 #include "ledstrip.h"
 #include "ui.h"
 #include "vend.h"
@@ -28,7 +29,11 @@ void tx_irq_callback(const struct device *dev, int error, void *arg) {
   }
 }
 
-void rx_thread(void *arg1, void *arg2, void *arg3) {
+static inline enum step_type step_type_from_can_node(int node) {
+  return node == CAN_NODE_GANTRY ? STEP_TYPE_MOVE : STEP_TYPE_DISPENSE;
+}
+
+static void rx_thread(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg1);
   ARG_UNUSED(arg2);
   ARG_UNUSED(arg3);
@@ -54,18 +59,15 @@ void rx_thread(void *arg1, void *arg2, void *arg3) {
     // TODO: better logic here
     if (can_res == CAN_RES_OK) {
       ev.type = VEND_EV_STEP_RESULT_OK;
-      if (n == CAN_NODE_GANTRY) {
-        ev.payload = STEP_TYPE_MOVE;
-      } else if (n == CAN_NODE_DISPENSER) {
-        ev.payload = STEP_TYPE_DISPENSE;
-      }
-      printk("posting success\n");
+      ev.payload = step_type_from_can_node(n);
+      printk("posting success to vend logic\n");
       vend_post(&ev);
       continue;
     }
     if (can_res == CAN_RES_TIMEOUT) {
       ev.type = VEND_EV_STEP_RESULT_TIMEOUT;
-      printk("posting failure\n");
+      ev.payload = step_type_from_can_node(n);
+      printk("posting failure to vend logic\n");
       vend_post(&ev);
       continue;
     }
@@ -94,6 +96,12 @@ int canbus_dispense_send(enum vend_target target) {
 
 void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
 
+void handle_fault_set(const struct fault *f) {
+  if (f->level >= SEVERITY_ERROR) {
+    ui_notify(UI_EV_FAULT);
+  }
+};
+
 int main(void) {
   int ret = ledstrip_init();
   if (ret != 0) {
@@ -108,6 +116,8 @@ int main(void) {
     return ret;
   }
 
+  fault_set_notify_cb(handle_fault_set);
+
   struct vend_config conf = {
       .dispense_submit = canbus_dispense_send,
       .move_submit = canbus_move_send,
@@ -117,23 +127,27 @@ int main(void) {
   ret = vend_init(&conf);
   if (ret != 0) {
     printk("Vend logic failed to init: %d\n", ret);
+    fault_set(FAULT_VEND_INIT_FAILED);
     return ret;
   }
 
   if (!device_is_ready(can_dev)) {
     printk("CAN: Device %s not ready.\n", can_dev->name);
+    fault_set(FAULT_CAN_INIT_FAILED);
     return -ENODEV;
   }
 
   ret = can_set_mode(can_dev, CAN_MODE_NORMAL);
   if (ret != 0) {
     printk("Error setting CAN mode [%d]\n", ret);
+    fault_set(FAULT_CAN_INIT_FAILED);
     return 0;
   }
 
   ret = can_start(can_dev);
   if (ret != 0) {
     printk("Error starting CAN controller [%d]\n", ret);
+    fault_set(FAULT_CAN_INIT_FAILED);
     return 0;
   }
 
@@ -156,6 +170,7 @@ int main(void) {
         can_add_rx_filter_msgq(can_dev, &controller_can_msgq, filters[i]);
     if (filter_id < 0) {
       printk("Unable to add rx filter [%d]\n", filter_id);
+      fault_set(FAULT_CAN_INIT_FAILED);
       return 0;
     }
   }
@@ -165,7 +180,11 @@ int main(void) {
       rx_thread, NULL, NULL, NULL, RX_THREAD_PRIORITY, 0, K_NO_WAIT);
   if (!rx_tid) {
     printk("ERROR spawning rx thread\n");
+    fault_set(FAULT_CAN_THREAD_INIT_FAILED);
   }
+
+  // TEMP test code
+  fault_set(FAULT_VEND_INIT_FAILED);
 
   // safe to exit main
   printk("done setup\n");

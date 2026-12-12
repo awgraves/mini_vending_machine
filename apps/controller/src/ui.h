@@ -17,11 +17,6 @@ struct screen {
 
 extern struct screen home_scr;
 extern struct screen progress_scr;
-// extern struct screen error;
 
 int ui_init(void);
 int ui_notify(enum ui_event ev);
-
-// all UI ctx functions should be thread-safe
-int ui_ctx_get_selected_item(void);
-int ui_ctx_set_seleted_item(int item);

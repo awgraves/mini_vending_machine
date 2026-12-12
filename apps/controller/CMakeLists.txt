@@ -5,6 +5,7 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(controller)
 target_sources(app PRIVATE
   src/main.c
+  src/fault.c
   src/ledstrip.c
   src/vend.c
   src/ui.c

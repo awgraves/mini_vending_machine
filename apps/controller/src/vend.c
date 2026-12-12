@@ -1,4 +1,5 @@
 #include "vend.h"
+#include "fault.h"
 #include <zephyr/kernel.h>
 
 // -----------------------------------
@@ -140,15 +141,20 @@ static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
       execute_current_step();
       break;
     case VEND_EV_STEP_RESULT_OK:
-      // TODO: double check the step type
-    case VEND_EV_STEP_RESULT_TIMEOUT:
-      // NOTE: temporary, handle this better
       if (ev.payload == STEP_TYPE_DISPENSE) {
         k_msleep(VEND_STEP_PAUSE_MS);
       }
       curr_step_num++;
       execute_current_step();
       break;
+    case VEND_EV_STEP_RESULT_TIMEOUT:
+      if (ev.payload == STEP_TYPE_DISPENSE) {
+        fault_set(FAULT_DISPENSE_TIMEOUT);
+        break;
+      } else if (ev.payload == STEP_TYPE_MOVE) {
+        fault_set(FAULT_GANTRY_TIMEOUT);
+        break;
+      }
     }
   }
 }
