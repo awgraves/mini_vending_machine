@@ -19,12 +19,18 @@ CAN_MSGQ_DEFINE(controller_can_msgq, 10);
 
 struct k_thread rx_thread_data;
 
-void tx_irq_callback(const struct device *dev, int error, void *arg) {
+static void tx_irq_callback(const struct device *dev, int error, void *arg) {
   ARG_UNUSED(dev);
-
   if (error != 0) {
     printk("CAN tx failed. Error code: %d\n", error);
-    fault_set(FAULT_CAN_TX_FAILED);
+    if (error == -EBUSY) {
+      // vend logic is sequential (call and response)
+      // so in theory, losing arbitration should never happen.
+      // regardless, handling this as a separate potential edge case.
+      fault_set(FAULT_CAN_LOST_ARBITRATION);
+    } else {
+      fault_set(FAULT_CAN_TX_FAILED);
+    }
   }
 }
 
@@ -33,8 +39,11 @@ static bool build_vend_event_from_can_frame(struct vend_event *ev,
 
   enum can_result can_res = frame->data[0];
   switch (can_res) {
-  case CAN_RES_OK:
-    ev->type = VEND_EV_STEP_RESULT_OK;
+  case CAN_RES_ACK:
+    ev->type = VEND_EV_STEP_REQUEST_ACKED;
+    break;
+  case CAN_RES_SUCCESS:
+    ev->type = VEND_EV_STEP_RESULT_SUCCESS;
     break;
   case CAN_RES_BAD_ARG:
     ev->type = VEND_EV_STEP_RESULT_BAD_ARG;
@@ -80,24 +89,24 @@ static void rx_thread(void *arg1, void *arg2, void *arg3) {
   }
 }
 
-int canbus_move_send(enum vend_target target) {
+static int canbus_move_send(enum vend_target target) {
   struct can_frame f = {
       .id = CAN_ID_GANTRY_CMD,
       .dlc = 1,
       .data = {target + 1}, // TODO: better conversion
   };
 
-  return can_send(can_dev, &f, K_NO_WAIT, NULL, NULL);
+  return can_send(can_dev, &f, K_NO_WAIT, tx_irq_callback, NULL);
 }
 
-int canbus_dispense_send(enum vend_target target) {
+static int canbus_dispense_send(enum vend_target target) {
   struct can_frame f = {
       .id = CAN_ID_DISPENSE_CMD,
       .dlc = 1,
       .data = {target + 1}, // TODO: better conversion
   };
 
-  return can_send(can_dev, &f, K_NO_WAIT, NULL, NULL);
+  return can_send(can_dev, &f, K_NO_WAIT, tx_irq_callback, NULL);
 }
 
 static void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
@@ -143,7 +152,7 @@ int main(void) {
     return -ENODEV;
   }
 
-  ret = can_set_mode(can_dev, CAN_MODE_NORMAL);
+  ret = can_set_mode(can_dev, CAN_MODE_ONE_SHOT);
   if (ret != 0) {
     printk("Error setting CAN mode [%d]\n", ret);
     fault_set(FAULT_CAN_INIT_FAILED);

@@ -34,7 +34,7 @@ struct coords_in_mm {
 #define COL_1 300
 #define COL_2 210
 #define COL_3 120
-#define TOP_ROW 160
+#define TOP_ROW 170
 #define BOTTOM_ROW 0
 
 BUILD_ASSERT(COL_1 <= X_AXIS_MAX_DISTANCE_IN_MM, "COL_1 exceeds X travel");

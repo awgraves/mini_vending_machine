@@ -14,7 +14,8 @@ enum gantry_pos {
 int gantry_init(void);
 
 // result int could be 0 if move was successful,
-// or if err, could be -ETIMEDOUT or -EIO if limit sw failure during calibration
+// or if err, could be -ETIMEDOUT for a timeout,
+// or -EIO if limit sw failure during calibration
 typedef void (*gantry_done_cb_t)(int);
 
 // gantry_work_submit returns 0 if accepted, otherwise -EBUSY.

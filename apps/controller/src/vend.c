@@ -5,7 +5,6 @@
 // -----------------------------------
 // ---- Step & Sequencing Defines ----
 // -----------------------------------
-
 struct step {
   enum step_type type;
   enum vend_target target;
@@ -74,6 +73,9 @@ K_KERNEL_STACK_DEFINE(vend_thread_stack, VEND_THREAD_STACK_SIZE);
 static void vend_thread_fn(void *arg1, void *arg2, void *arg3);
 static struct k_thread vend_thread;
 
+#define REQ_ACK_MAX_WAIT_SECONDS 2
+static bool awaiting_ack = false;
+
 /*
   Helpers
 */
@@ -87,6 +89,7 @@ static void step_submit(struct step *s) {
     dispense_submit(s->target);
     break;
   }
+  awaiting_ack = true;
 }
 
 static bool get_current_step_type(enum step_type *s_type) {
@@ -131,11 +134,26 @@ static void handle_new_item_request(enum vend_item item) {
 }
 
 static void handle_cancel(void) {
+  if (!curr_sequence) {
+    return;
+  }
   curr_step_num = curr_sequence->num_steps - 1;
   execute_current_step();
 }
 
-static void handle_step_result_ok(void) {
+static void handle_ack_timeout(void) {
+  enum step_type s_type;
+  if (!get_current_step_type(&s_type)) {
+    return; // do nothing
+  }
+  if (s_type == STEP_TYPE_MOVE) {
+    fault_set(FAULT_GANTRY_NOT_RESPONDING);
+  } else if (s_type == STEP_TYPE_DISPENSE) {
+    fault_set(FAULT_DISPENSER_NOT_RESPONDING);
+  }
+}
+
+static void handle_step_result_success(void) {
   enum step_type s_type;
   if (!get_current_step_type(&s_type)) {
     return; // do nothing
@@ -206,26 +224,38 @@ static void vend_thread_fn(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg3);
 
   struct vend_event ev;
+  k_timeout_t wait = K_FOREVER;
+
   while (1) {
-    k_msgq_get(&vend_msgq, &ev, K_FOREVER);
+    wait = awaiting_ack ? K_SECONDS(REQ_ACK_MAX_WAIT_SECONDS) : K_FOREVER;
+    if (k_msgq_get(&vend_msgq, &ev, wait) != 0) {
+      handle_ack_timeout();
+      continue;
+    }
 
     switch (ev.type) {
     case VEND_EV_ITEM_REQUESTED:
       handle_new_item_request(ev.payload);
       break;
     case VEND_EV_CANCEL_REQUESTED:
+      awaiting_ack = false;
       handle_cancel();
       break;
     case VEND_EV_RETRY_REQUESTED:
       execute_current_step();
       break;
-    case VEND_EV_STEP_RESULT_OK:
-      handle_step_result_ok();
+    case VEND_EV_STEP_REQUEST_ACKED:
+      awaiting_ack = false;
+      break;
+    case VEND_EV_STEP_RESULT_SUCCESS:
+      handle_step_result_success();
       break;
     case VEND_EV_STEP_RESULT_BAD_ARG:
+      awaiting_ack = false;
       handle_step_result_bad_arg();
       break;
     case VEND_EV_STEP_RESULT_BUSY:
+      awaiting_ack = false;
       handle_step_result_busy();
       break;
     case VEND_EV_STEP_RESULT_TIMEOUT_REPORTED:

@@ -57,6 +57,8 @@ static void rx_cb(const struct device *dev, struct can_frame *frame,
     return;
   }
 
+  respond(CAN_RES_ACK);
+
   // gantry_done_cb handles other responses after dispensing result completes.
   return;
 }

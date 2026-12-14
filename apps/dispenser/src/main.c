@@ -59,6 +59,8 @@ void rx_cb(const struct device *dev, struct can_frame *frame, void *arg) {
     return;
   }
 
+  respond(CAN_RES_ACK);
+
   // dispense_done_cb handles other responses after dispensing result completes.
   return;
 }

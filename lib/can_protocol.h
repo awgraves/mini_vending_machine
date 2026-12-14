@@ -37,16 +37,19 @@ enum can_node {
 #define CAN_ID_DISPENSE_RESP CAN_MAKE_ID(CAN_CLASS_RESP, CAN_NODE_DISPENSER)
 
 enum can_result {
-  CAN_RES_OK,
+  // immediate responses before work
+  CAN_RES_ACK,
   CAN_RES_BAD_ARG,
   CAN_RES_BUSY,
+  // post-work results
+  CAN_RES_SUCCESS,
   CAN_RES_TIMEOUT,
   CAN_RES_ERR_IO,
 };
 
 static inline enum can_result can_result_from_errno(int err){
   switch(err){
-    case 0: return CAN_RES_OK;
+    case 0: return CAN_RES_SUCCESS;
     case -EINVAL: return CAN_RES_BAD_ARG;
     case -EBUSY: return CAN_RES_BUSY;
     case -ETIMEDOUT: return CAN_RES_TIMEOUT;

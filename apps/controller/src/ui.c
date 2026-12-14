@@ -81,8 +81,6 @@ static void render_fault_dialog(void) {
     return;
   }
 
-  printk("should render dialog\n");
-
   fault_dialog_box =
       lv_msgbox_create(NULL); // top level element above any screen
   lv_obj_set_style_text_font(fault_dialog_box, &lv_font_montserrat_16, 0);
