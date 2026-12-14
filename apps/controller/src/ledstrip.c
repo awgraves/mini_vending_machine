@@ -1,7 +1,7 @@
 #include "ledstrip.h"
 #include <zephyr/drivers/gpio.h>
 
-#define LED_STRIP_ENABLE_PULSE_WAIT_MS 25
+#define LED_STRIP_ENABLE_PULSE_WAIT_MS 50
 #define LED_STRIP_MODE_PULSE_WAIT_MS 100
 
 static struct gpio_dt_spec ledstrip_enable_pin =
@@ -24,9 +24,9 @@ static uint8_t num_pulses[NUM_LED_MODES] = {[LED_MODE_OFF] = 0,
                                             [LED_MODE_RED] = 1};
 
 #define LEDSTRIP_STACK_SIZE 512
-#define LEDSTRIP_PRIORITY 5
+#define LEDSTRIP_PRIORITY 10
 
-K_THREAD_STACK_DEFINE(ledstrip_stack_area, LEDSTRIP_STACK_SIZE);
+K_KERNEL_STACK_DEFINE(ledstrip_stack_area, LEDSTRIP_STACK_SIZE);
 
 static struct k_work_q ledstrip_work_q;
 static void ledstrip_work_fn(struct k_work *w);
