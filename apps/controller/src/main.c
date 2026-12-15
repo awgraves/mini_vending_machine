@@ -109,7 +109,8 @@ static int canbus_dispense_send(enum vend_target target) {
   return can_send(can_dev, &f, K_NO_WAIT, tx_irq_callback, NULL);
 }
 
-static void vend_done_cb(void) { ui_notify(UI_EV_GO_HOME); }
+static void vend_done_cb(void) { ui_notify(UI_EV_VEND_DONE); }
+static void vend_step_success_cb(void) { ui_notify(UI_EV_STEP_SUCCESS); }
 
 static void handle_fault_set(const struct fault *f) {
   if (f->level >= 0) {
@@ -136,6 +137,7 @@ int main(void) {
   struct vend_config conf = {
       .dispense_submit = canbus_dispense_send,
       .move_submit = canbus_move_send,
+      .vend_step_success_cb = vend_step_success_cb,
       .vend_done_cb = vend_done_cb,
   };
 

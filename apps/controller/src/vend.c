@@ -5,6 +5,9 @@
 // -----------------------------------
 // ---- Step & Sequencing Defines ----
 // -----------------------------------
+
+enum step_type { STEP_TYPE_MOVE, STEP_TYPE_DISPENSE };
+
 struct step {
   enum step_type type;
   enum vend_target target;
@@ -57,6 +60,7 @@ uint8_t curr_step_num = 0;
 
 static int (*move_submit)(enum vend_target target);
 static int (*dispense_submit)(enum vend_target target);
+static void (*vend_step_success_cb)(void);
 static void (*vend_done_cb)(void);
 
 // ---------------------------------------------
@@ -162,6 +166,14 @@ static void handle_step_result_success(void) {
   if (s_type == STEP_TYPE_DISPENSE) {
     k_msleep(VEND_STEP_PAUSE_MS);
   }
+  // only notify on major steps, not inter-cubby moves
+  if (s_type == STEP_TYPE_DISPENSE || curr_step_num == 0 ||
+      curr_step_num == curr_sequence->num_steps - 1) {
+    if (vend_step_success_cb) {
+      vend_step_success_cb();
+    }
+  }
+
   curr_step_num++;
   execute_current_step();
 }
@@ -280,6 +292,7 @@ int vend_init(struct vend_config *config) {
   }
   move_submit = config->move_submit;
   dispense_submit = config->dispense_submit;
+  vend_step_success_cb = config->vend_step_success_cb;
   vend_done_cb = config->vend_done_cb;
 
   k_thread_create(&vend_thread, vend_thread_stack, VEND_THREAD_STACK_SIZE,

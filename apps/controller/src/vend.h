@@ -27,10 +27,6 @@ enum vend_target {
   VEND_TARGET_HOME // moves only (no dispense)
 };
 
-enum step_type { STEP_TYPE_MOVE, STEP_TYPE_DISPENSE };
-
-#define VEND_STEP_RESULT_DEFINE(ev_type, step_type) {.type = ev_type, .payload = step_type}
-
 enum vend_event_type {
   /* User Requests */
   VEND_EV_ITEM_REQUESTED,
@@ -60,6 +56,7 @@ struct vend_event {
 struct vend_config {
   int (*move_submit)(enum vend_target target);
   int (*dispense_submit)(enum vend_target target);
+  void (*vend_step_success_cb)(void);
   void (*vend_done_cb)(void);
 };
 

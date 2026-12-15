@@ -80,6 +80,7 @@ void home_enter(void) {
 
       lv_obj_t *label = lv_label_create(btn);
       lv_label_set_text_static(label, b->name);
+      lv_obj_set_style_text_font(label, &lv_font_montserrat_44, 0);
       lv_obj_center(label);
     }
 

@@ -1,6 +1,5 @@
 #include "ui.h"
 #include "fault.h"
-#include "misc/lv_palette.h"
 #include <lvgl.h>
 #include <zephyr/drivers/display.h>
 #include <zephyr/kernel.h>
@@ -101,10 +100,8 @@ static void render_fault_dialog(void) {
         lv_msgbox_add_footer_button(fault_dialog_box, "Retry");
     lv_obj_add_event_cb(retry_btn, dialog_retry_btn_handler, LV_EVENT_CLICKED,
                         NULL);
-    // lv_obj_set_style_text_font(retry_btn, &lv_font_montserrat_20, 0);
     lv_obj_set_height(retry_btn, 40);
     lv_obj_set_width(retry_btn, 80);
-    // lv_obj_set_style_bg_color(retry_btn, lv_palette_main(LV_PALETTE_RED), 0);
   }
 
   if (f->level == SEVERITY_WARN) {
@@ -112,7 +109,6 @@ static void render_fault_dialog(void) {
         lv_msgbox_add_footer_button(fault_dialog_box, "Cancel");
     lv_obj_add_event_cb(cancel_btn, dialog_cancel_btn_handler, LV_EVENT_CLICKED,
                         NULL);
-    // lv_obj_set_style_text_font(cancel_btn, &lv_font_montserrat_20, 0);
     lv_obj_set_height(cancel_btn, 40);
     lv_obj_set_width(cancel_btn, 80);
     lv_obj_set_style_bg_color(cancel_btn, lv_palette_main(LV_PALETTE_GREY), 0);
@@ -120,6 +116,7 @@ static void render_fault_dialog(void) {
 
   lv_obj_t *footer = lv_msgbox_get_footer(fault_dialog_box);
   lv_obj_set_height(footer, LV_SIZE_CONTENT);
+
   // no buttons for a fatal fault
 }
 
