@@ -5,6 +5,7 @@
 #include <zephyr/kernel.h>
 
 #define NORMAL_MOVE_TIMEOUT_SECONDS 15
+#define CALIBRATION_PULLBACK_MOVE_TIMEOUT_SECONDS 5
 
 #define STEPPER_MICRO_STEPS_PER_REV                                            \
   (STEPPER_STEPS_PER_REV * STEPPER_MICRO_STEPS_SETTING)
@@ -81,7 +82,7 @@ static struct gantry gantry;
 #define GANTRY_STACK_SIZE 1024
 #define GANTRY_PRIORITY 5
 
-K_THREAD_STACK_DEFINE(gantry_stack_area, GANTRY_STACK_SIZE);
+K_KERNEL_STACK_DEFINE(gantry_stack_area, GANTRY_STACK_SIZE);
 
 static struct k_work_q gantry_work_q;
 static void gantry_work_fn(struct k_work *w);
@@ -178,7 +179,7 @@ static int axis_calibrate(struct axis *a) {
   if (stepper_get_is_at_limit(s)) {
     stepper_set_speed(s, speed);
     stepper_move_steps(s, millimeters_to_steps(a, 10));
-    res = wait_for_axes(a->done_bit, 5);
+    res = wait_for_axes(a->done_bit, CALIBRATION_PULLBACK_MOVE_TIMEOUT_SECONDS);
     if (res != 0) {
       return res;
     }
@@ -189,7 +190,7 @@ static int axis_calibrate(struct axis *a) {
   }
 
   stepper_run_until_limit_hit(s, speed);
-  res = wait_for_axes(a->done_bit, 30);
+  res = wait_for_axes(a->done_bit, NORMAL_MOVE_TIMEOUT_SECONDS);
   if (res != 0) {
     return res;
   }
@@ -227,7 +228,11 @@ static int gantry_move_to_home(void) {
 
 static int gantry_move_to_cubby(enum gantry_pos pos) {
   int res;
-  if (!gantry.calibrated) {
+  int curr_x = get_curr_axis_pos_in_mm(&gantry.x);
+  int curr_y = get_curr_axis_pos_in_mm(&gantry.y);
+
+  // recalibrate on every move from home to ensure accuracy.
+  if (!gantry.calibrated || (curr_x + curr_y == 0)) {
     res = gantry_calibrate();
     if (res != 0) {
       return res; // prevent originally requested move
