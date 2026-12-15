@@ -22,8 +22,7 @@ struct stepper {
 
   // internal async
   struct gpio_callback limit_cb;
-  struct k_work_delayable limit_rearm_work;
-  atomic_t limit_latched;
+  struct k_work_delayable limit_confirm_work;
   atomic_t moving_towards_limit;
 };
 
@@ -182,30 +181,32 @@ static inline void stepper_done_event(struct stepper *s) {
 // ---- Limit Switches -----
 // -------------------------
 
-#define LIMIT_REARM_MS 20
+#define LIMIT_CONFIRM_MS 3
 
 static void limit_switch_isr(const struct device *port,
                              struct gpio_callback *cb, uint32_t pins) {
   struct stepper *s = CONTAINER_OF(cb, struct stepper, limit_cb);
 
-  if (!s->moving_towards_limit) {
-    return; // ignore bouncing if moving away from switch
+  if (atomic_get(&s->moving_towards_limit)) {
+    // no-op if already pending, so bounce won't keep postponing it
+    k_work_schedule(&s->limit_confirm_work, K_MSEC(LIMIT_CONFIRM_MS));
   }
+}
 
-  if (!atomic_cas(&s->limit_latched, 0, 1)) {
-    return; // already tripped, ignore bounce
+static void limit_confirm_handler(struct k_work *work) {
+  struct k_work_delayable *d = k_work_delayable_from_work(work);
+  struct stepper *s = CONTAINER_OF(d, struct stepper, limit_confirm_work);
+
+  if (gpio_pin_get_dt(&s->limit_sw) <= 0) {
+    printk("Stepper %c: rejected limit glitch\n", s->name);
+    return;
+  }
+  if (!atomic_cas(&s->moving_towards_limit, 1, 0)) {
+    return; // move already ended
   }
   stepper_stop(s);
   stepper_ctrl_set_reference_position(s->ctrl, 0);
   stepper_done_event(s);
-  k_work_reschedule(&s->limit_rearm_work, K_MSEC(LIMIT_REARM_MS));
-}
-
-static void limit_rearm_handler(struct k_work *work) {
-  struct k_work_delayable *d = k_work_delayable_from_work(work);
-  struct stepper *s = CONTAINER_OF(d, struct stepper, limit_rearm_work);
-
-  atomic_clear(&s->limit_latched);
 }
 
 // ----------------------
@@ -284,8 +285,7 @@ int steppers_init(void) {
       return ret;
     }
 
-    k_work_init_delayable(&stepper->limit_rearm_work, limit_rearm_handler);
-    k_msleep(LIMIT_REARM_MS);
+    k_work_init_delayable(&stepper->limit_confirm_work, limit_confirm_handler);
 
     // Movement completion cb setup
     stepper_ctrl_set_event_cb(stepper->ctrl, stepper_event_callback, stepper);
@@ -314,7 +314,7 @@ void stepper_set_done_event(struct stepper *s, struct k_event *done_ev,
 int stepper_stop(struct stepper *s) { return stepper_ctrl_stop(s->ctrl); }
 
 bool stepper_get_is_at_limit(struct stepper *s) {
-  return atomic_get(&s->limit_latched) || gpio_pin_get_dt(&s->limit_sw);
+  return gpio_pin_get_dt(&s->limit_sw) > 0;
 }
 
 int stepper_read_curr_step_count(struct stepper *s, int32_t *pos) {

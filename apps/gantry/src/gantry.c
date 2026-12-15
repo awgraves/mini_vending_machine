@@ -4,7 +4,7 @@
 #include <zephyr/drivers/led.h>
 #include <zephyr/kernel.h>
 
-#define NORMAL_MOVE_TIMEOUT_SECONDS 30
+#define NORMAL_MOVE_TIMEOUT_SECONDS 15
 
 #define STEPPER_MICRO_STEPS_PER_REV                                            \
   (STEPPER_STEPS_PER_REV * STEPPER_MICRO_STEPS_SETTING)
