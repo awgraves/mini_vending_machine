@@ -91,7 +91,7 @@ static void render_fault_dialog(void) {
   lv_msgbox_add_title(fault_dialog_box, get_dialog_title(f->level));
   lv_obj_t *header = lv_msgbox_get_header(fault_dialog_box);
   lv_obj_set_style_text_color(header, lv_color_hex(0xFFFFFF), 0);
-  lv_obj_set_style_bg_color(header, lv_color_hex(0x000000), 0);
+  lv_obj_set_style_bg_color(header, lv_color_hex(0x222831), 0);
 
   lv_msgbox_add_text_fmt(fault_dialog_box, "%s\n\n%s", f->description, f->hint);
 

@@ -3,6 +3,9 @@
 #include "vend.h"
 #include <lvgl.h>
 
+LV_FONT_DECLARE(custom_montserrat_24);
+#define SYMBOL_FILECODE "\xEF\x87\x89"
+
 /*
   Helpers
 */
@@ -40,7 +43,7 @@ void home_enter(void) {
     lv_obj_remove_flag(content, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *lv_tabview_tab_0 = lv_tabview_add_tab(tabview, LV_SYMBOL_HOME);
-    lv_obj_t *lv_tabview_tab_1 = lv_tabview_add_tab(tabview, "I");
+    lv_obj_t *lv_tabview_tab_1 = lv_tabview_add_tab(tabview, SYMBOL_FILECODE);
     lv_obj_t *label_2 = lv_label_create(lv_tabview_tab_1);
     lv_obj_set_align(label_2, LV_ALIGN_CENTER);
     lv_label_set_text(label_2, "Stuff here");
@@ -54,6 +57,7 @@ void home_enter(void) {
     lv_obj_set_style_border_width(matrix, 0, 0);
 
     lv_obj_t *tab_bar = lv_tabview_get_tab_bar(tabview);
+    lv_obj_set_style_text_font(tab_bar, &custom_montserrat_24, 0);
     lv_obj_set_style_bg_color(tab_bar, lv_color_hex(0x222831), 0);
     lv_obj_set_style_text_color(tab_bar, lv_color_hex(0xeeeeee), 0);
 
