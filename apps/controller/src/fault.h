@@ -9,12 +9,12 @@
   X(FAULT_CAN_LOST_ARBITRATION, SEVERITY_ERROR, "Controller lost arbitration on the CAN bus when attempting to send a frame.", "The vend logic should have been call and response.\n\nSerial debugging required."), \
   X(FAULT_GANTRY_BAD_ARG, SEVERITY_FATAL, "Gantry reported an invalid position request.", "Serial debugging required."), \
   X(FAULT_DISPENSER_BAD_ARG, SEVERITY_FATAL, "Dispenser reported an invalid dispense request.", "Serial debugging required."), \
-  X(FAULT_GANTRY_BUSY, SEVERITY_FATAL, "Gantry reported it was still busy when it was requested to move.", "Serial debugging required."), \
-  X(FAULT_DISPENSER_BUSY, SEVERITY_FATAL, "Dispenser reported it was still busy when it was requested to dispense.", "Serial debugging required."), \
+  X(FAULT_GANTRY_BUSY, SEVERITY_ERROR, "Gantry reported it was still busy when it was requested to move.", "Serial debugging required."), \
+  X(FAULT_DISPENSER_BUSY, SEVERITY_ERROR, "Dispenser reported it was still busy when it was requested to dispense.", "Serial debugging required."), \
   X(FAULT_GANTRY_TIMEOUT_REPORTED, SEVERITY_ERROR, "Gantry move timed out!", "Clear any obstacles and ensure motor cables are properly connected."), \
   X(FAULT_DISPENSER_TIMEOUT_REPORTED, SEVERITY_WARN, "An item may not have dispensed.", "Check this cubby's rear cable connection or restock if empty."), \
   X(FAULT_DISPENSER_IO_ERROR, SEVERITY_WARN, "Dispenser reported an IO error.", "The IR LED may not be working properly, or the motor may be broken."), \
-  X(FAULT_GANTRY_IO_ERROR, SEVERITY_FATAL, "Gantry reported an IO error.", "Check the limit switch connections."), \
+  X(FAULT_GANTRY_IO_ERROR, SEVERITY_ERROR, "Gantry reported an IO error.", "Check the limit switch connections."), \
   X(FAULT_VEND_INVALID_ITEM_REQUEST, SEVERITY_FATAL, "Vend controller received unknown item ID.", "Serial debugging required."), \
   X(FAULT_GANTRY_NOT_RESPONDING, SEVERITY_ERROR, "Gantry failed to respond.", "Ensure its powered on and connected to the CAN bus."), \
   X(FAULT_DISPENSER_NOT_RESPONDING, SEVERITY_ERROR, "Dispenser failed to respond.", "Ensure its powered on and connected to the CAN bus."), \
