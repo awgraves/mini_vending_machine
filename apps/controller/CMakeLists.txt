@@ -12,6 +12,7 @@ target_sources(app PRIVATE
   src/home_screen.c
   src/progress_screen.c
   src/custom_montserrat_24.c
+  src/qr_code.c
 )
 target_include_directories(app PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../../lib

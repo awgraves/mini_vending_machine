@@ -14,6 +14,11 @@ let
     ];
 
   };
+  lvglImgPython = pkgs.python3.withPackages (ps: [
+    ps.pypng
+    ps.lz4
+    ps.pillow
+  ]);
 in
 {
   # https://devenv.sh/basics/
@@ -29,6 +34,7 @@ in
     pkgs.dfu-util
     pkgs.picocom
     pkgs.esptool
+    pkgs.pngquant
 
     zephyr.pythonEnv
     zephyr.hosttools-nix
@@ -51,6 +57,11 @@ in
       echo "No .venv found, running first-time setup (this may take a while)..."
       make setup
     fi
+  '';
+
+  env.LVGL_IMAGE_PY = "./scripts/LVGLImage.py";
+  scripts.lvgl-img.exec = ''
+    ${lvglImgPython}/bin/python3 "$LVGL_IMAGE_PY" "$@"
   '';
 
 }
