@@ -4,6 +4,7 @@
 #include <zephyr/kernel.h>
 
 #define PHASE_WAIT_MAX_MS 3000
+#define BEAM_SIGNAL_STABILIZE_WAIT_MS 3
 
 struct cubby {
   const struct gpio_dt_spec motor;
@@ -74,52 +75,57 @@ static void disp_work_fn(struct k_work *w) {
   gpio_pin_set_dt(&c->motor, 1);
 
   int res = 0;
+  bool settling = false;
+  k_timepoint_t stable_at;
 
   while (curr_phase < STOP) {
     bool cond_to_proceed = next_phase_beam_cond[curr_phase];
 
     k_timepoint_t deadline = sys_timepoint_calc(K_MSEC(PHASE_WAIT_MAX_MS));
 
-    while (beam_broken != cond_to_proceed) {
+    while (true) {
+      if (poll_beam(&c->beam) == cond_to_proceed) {
+        if (!settling) {
+          settling = true;
+          stable_at = sys_timepoint_calc(K_MSEC(BEAM_SIGNAL_STABILIZE_WAIT_MS));
+        } else if (sys_timepoint_expired(stable_at)) {
+          break; // condition held steady long enough to count
+        }
+      } else {
+        settling = false; // did not occur yet or signal bounced
+      }
+
       if (sys_timepoint_expired(deadline)) {
         /*
           if we timeout during a "move until item clears beam" phase,
-          the IR LED is likely broken, or the motor may not be functioning.
+          the dispenser thinks something is in the way but it didn't move.
+          The IR LED might be broken, or the motor may not be functioning.
 
           if we timeout during a "move until item breaks beam" phase,
           the entire cubby cable may not be connected, or the cubby might not
           have any items in it.
         */
-        if (curr_phase == MOVE_UNTIL_ITEM_CLEARS_BEAM) {
-          res = -EIO;
-        } else {
-          res = -ETIMEDOUT;
-        }
+        res = (curr_phase == starting_phase &&
+               starting_phase == MOVE_UNTIL_ITEM_CLEARS_BEAM)
+                  ? -EIO
+                  : -ETIMEDOUT;
         goto done;
       }
 
       k_msleep(1);
-      beam_broken = poll_beam(&c->beam);
     }
 
     curr_phase++;
   }
 
 done:
-  /*
-    Sometimes an item clears the beam,
-    but the coil is just barely still gripping it.
-
-    Letting the motor spin a little extra ensures the item is fully dispensed.
-  */
-  k_msleep(50);
   gpio_pin_set_dt(&c->motor, 0);
 
+  atomic_clear(&busy); // clear the busy flag before notifying of completion
+  // to avoid potential immediate followup request being blocked
   if (req.done_cb) {
     req.done_cb(res);
   }
-
-  atomic_clear(&busy);
 };
 
 /*
