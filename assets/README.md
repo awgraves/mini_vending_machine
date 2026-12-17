@@ -3,7 +3,10 @@
 ## QR Code
 QR code was intitially generated at [https://www.qrcode-monkey.com/](https://www.qrcode-monkey.com/)
 
-Resized to 200 by 200 at [https://imageresizer.com/](https://imageresizer.com/)
+There is some subtle grey in it, so converted to flat black and white using [https://imageonline.io/black-white-converter/](https://imageonline.io/black-white-converter/)
+to make the edges cleaner.
+
+Resized to 199 by 199 (200 does not divide evenly into original size) at [https://imageresizer.com/](https://imageresizer.com/)
 
 Then converted to qr_code.c via the LVGL image conversion script [here](../scripts/LVGLImage.py).
 

@@ -92,11 +92,18 @@ void home_enter(void) {
 
     lv_obj_t *built_by_text = lv_label_create(text_group);
     lv_obj_set_style_text_font(built_by_text, &lv_font_montserrat_16, 0);
-    lv_label_set_text(built_by_text, "Designed & built by");
+    lv_label_set_text(built_by_text, "Designed & Built By");
 
     lv_obj_t *author_text = lv_label_create(text_group);
     lv_obj_set_style_text_font(author_text, &lv_font_montserrat_24, 0);
     lv_label_set_text(author_text, "Andrew Organist");
+
+    // lowercase 'g' causes text group to take more verticle space
+    // offsetting the top padding helps visually balance the qr code gap to top
+    // with the text group gap to bottom
+    lv_obj_set_style_pad_top(
+        lv_tabview_code_tab,
+        lv_obj_get_style_pad_bottom(lv_tabview_code_tab, LV_PART_MAIN) + 10, 0);
 
     initialized = true;
   }
