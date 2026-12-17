@@ -2,6 +2,7 @@
 #include "ui.h"
 #include "vend.h"
 #include <lvgl.h>
+#include <zephyr/kernel.h>
 
 LV_FONT_DECLARE(custom_montserrat_24);
 #define SYMBOL_FILECODE "\xEF\x87\x89"
@@ -17,7 +18,14 @@ static lv_obj_t *home_screen;
 
 static const char *btn_map[] = {"A", "B", "C", "\n", "D", "E", "F", NULL};
 
+atomic_t selection_latched = ATOMIC_INIT(0);
+
 static void matrix_handler(lv_event_t *e) {
+  // handle potential double event by latching the first request to happen
+  // and ignoring subsequent selections until the next return to the home screen
+  if (!atomic_cas(&selection_latched, 0, 1)) {
+    return;
+  }
   lv_obj_t *bm = lv_event_get_target_obj(e);
   uint32_t id = lv_buttonmatrix_get_selected_button(bm);
 
@@ -108,6 +116,7 @@ void home_enter(void) {
     initialized = true;
   }
 
+  atomic_set(&selection_latched, 0); // re-enable item selection
   lv_screen_load(home_screen);
   ledstrip_set_mode(LED_MODE_PHASE_EFFECT);
 }

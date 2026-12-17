@@ -277,12 +277,14 @@ static void gantry_work_fn(struct k_work *w) {
 
   int res = req.target == POS_HOME ? gantry_move_to_home()
                                    : gantry_move_to_cubby(req.target);
+  led_off_dt(&led);
+  atomic_clear(&gantry.busy); // clear the busy flag before the callback
+  // in case the done_cb immediately triggers a new move request
+  // once notified the previous had finished
+
   if (req.done_cb) {
     req.done_cb(res);
   }
-
-  led_off_dt(&led);
-  atomic_clear(&gantry.busy);
 }
 
 /*
