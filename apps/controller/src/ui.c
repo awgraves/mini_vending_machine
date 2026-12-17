@@ -115,9 +115,11 @@ static void render_fault_dialog(void) {
   }
 
   lv_obj_t *footer = lv_msgbox_get_footer(fault_dialog_box);
-  lv_obj_set_height(footer, LV_SIZE_CONTENT);
-
+  // footer only exists if buttons were added
   // no buttons for a fatal fault
+  if (footer) {
+    lv_obj_set_height(footer, LV_SIZE_CONTENT);
+  }
 }
 
 // -------------------
