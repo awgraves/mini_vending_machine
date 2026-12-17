@@ -154,7 +154,9 @@ int main(void) {
     return -ENODEV;
   }
 
-  ret = can_set_mode(can_dev, CAN_MODE_ONE_SHOT);
+  ret = can_set_mode(
+      can_dev, CAN_MODE_ONE_SHOT); // oneshot prevents autoretries,
+                                   // allows errors to be caught and reported
   if (ret != 0) {
     printk("Error setting CAN mode [%d]\n", ret);
     fault_set(FAULT_CAN_INIT_FAILED);

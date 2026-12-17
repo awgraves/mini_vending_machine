@@ -23,7 +23,7 @@ static uint8_t num_pulses[NUM_LED_MODES] = {[LED_MODE_OFF] = 0,
                                             [LED_MODE_WHITE] = 7,
                                             [LED_MODE_RED] = 1};
 
-#define LEDSTRIP_STACK_SIZE 512
+#define LEDSTRIP_STACK_SIZE 1024
 #define LEDSTRIP_PRIORITY 10
 
 K_KERNEL_STACK_DEFINE(ledstrip_stack_area, LEDSTRIP_STACK_SIZE);

@@ -70,7 +70,7 @@ static void (*vend_done_cb)(void);
 #define VEND_MSGQ_MAX_MESSAGES 4
 K_MSGQ_DEFINE(vend_msgq, sizeof(struct vend_event), VEND_MSGQ_MAX_MESSAGES, 1);
 
-#define VEND_THREAD_STACK_SIZE 1024
+#define VEND_THREAD_STACK_SIZE 2048
 #define VEND_THREAD_PRIORITY 4
 K_KERNEL_STACK_DEFINE(vend_thread_stack, VEND_THREAD_STACK_SIZE);
 
