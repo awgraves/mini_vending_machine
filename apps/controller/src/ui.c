@@ -135,7 +135,7 @@ void ui_thread_fn(void *arg1, void *arg2, void *arg3) {
   ARG_UNUSED(arg2);
   ARG_UNUSED(arg3);
 
-  ui_ctx.active_screen = &home_scr;
+  ui_ctx.active_screen = &boot_scr;
   ui_ctx.active_screen->enter();
 
   enum ui_event ev;

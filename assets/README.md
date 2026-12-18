@@ -17,3 +17,6 @@ lvgl-image --ofmt C --cf I1 -o ./apps/controller/src --name qr_code --background
 
 This created a 1BPP version of the image using white as the background (black as foreground).
 The 1BPP was a significant space savings in flash memory over the 16 bits per pixel for RGB565.
+
+## AO Embedded Logo
+For this I used the [LVGL online converter](https://lvgl.io/tools/imageconverter) to convert the png to RGB565 (16BPP).

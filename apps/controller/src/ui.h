@@ -16,6 +16,7 @@ struct screen {
   void (*exit) (void);
 };
 
+extern struct screen boot_scr;
 extern struct screen home_scr;
 extern struct screen progress_scr;
 

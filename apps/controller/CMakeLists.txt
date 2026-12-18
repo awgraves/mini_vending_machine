@@ -9,10 +9,13 @@ target_sources(app PRIVATE
   src/ledstrip.c
   src/vend.c
   src/ui.c
+  src/boot_screen.c
   src/home_screen.c
   src/progress_screen.c
   src/custom_montserrat_24.c
   src/qr_code.c
+  src/ao_embedded_logo.c
+  src/ibm_bios_16.c
 )
 target_include_directories(app PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../../lib
