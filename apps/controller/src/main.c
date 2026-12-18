@@ -13,7 +13,7 @@
 
 const struct device *const can_dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
 
-K_THREAD_STACK_DEFINE(rx_thread_stack, RX_THREAD_STACK_SIZE);
+K_KERNEL_STACK_DEFINE(rx_thread_stack, RX_THREAD_STACK_SIZE);
 
 CAN_MSGQ_DEFINE(controller_can_msgq, 10);
 
@@ -124,7 +124,6 @@ int main(void) {
     printk("Led strip ctrl failed with code %d\n", ret);
     // ok to proceed anyway
   }
-  ledstrip_set_mode(LED_MODE_PHASE_EFFECT);
 
   ret = ui_init();
   if (ret != 0) {
@@ -200,7 +199,9 @@ int main(void) {
   if (!rx_tid) {
     printk("ERROR spawning rx thread\n");
     fault_set(FAULT_CAN_THREAD_INIT_FAILED);
+    return 0;
   }
+  k_thread_name_set(rx_tid, "CAN rx");
 
   // safe to exit main
   printk("done setup\n");

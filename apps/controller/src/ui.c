@@ -172,9 +172,10 @@ int ui_init(void) {
 
   display_blanking_off(display_dev);
 
-  k_thread_create(&ui_thread, ui_thread_stack, UI_THREAD_STACK_SIZE,
-                  &ui_thread_fn, NULL, NULL, NULL, UI_THREAD_PRIORITY, 0,
-                  K_NO_WAIT);
+  k_tid_t id = k_thread_create(&ui_thread, ui_thread_stack,
+                               UI_THREAD_STACK_SIZE, &ui_thread_fn, NULL, NULL,
+                               NULL, UI_THREAD_PRIORITY, 0, K_NO_WAIT);
+  k_thread_name_set(id, "ui");
 
   return 0;
 }

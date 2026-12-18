@@ -295,9 +295,11 @@ int vend_init(struct vend_config *config) {
   vend_step_success_cb = config->vend_step_success_cb;
   vend_done_cb = config->vend_done_cb;
 
-  k_thread_create(&vend_thread, vend_thread_stack, VEND_THREAD_STACK_SIZE,
-                  vend_thread_fn, NULL, NULL, NULL, VEND_THREAD_PRIORITY, 0,
-                  K_NO_WAIT);
+  k_tid_t id = k_thread_create(&vend_thread, vend_thread_stack,
+                               VEND_THREAD_STACK_SIZE, vend_thread_fn, NULL,
+                               NULL, NULL, VEND_THREAD_PRIORITY, 0, K_NO_WAIT);
+
+  k_thread_name_set(id, "vend");
   return 0;
 };
 

@@ -1,3 +1,4 @@
+#include "ledstrip.h"
 #include "ui.h"
 #include <lvgl.h>
 #include <zephyr/kernel.h>
@@ -43,10 +44,6 @@ static void cursor_set_visible(bool on) {
   }
 }
 
-static void cursor_move_to_char(uint8_t n) {
-  lv_obj_set_x(sp.cursor, n * GLYPH_W);
-}
-
 static void splash_tick(lv_timer_t *t) {
   switch (sp.phase) {
   case PH_BLINK_IN:
@@ -65,7 +62,6 @@ static void splash_tick(lv_timer_t *t) {
     sp.buf[++sp.step] = '\0';
     lv_label_set_text(sp.label, sp.buf);
     if (sp.step >= SPLASH_TEXT_LEN) {
-      cursor_move_to_char(sp.step);
       lv_obj_remove_flag(sp.copyright, LV_OBJ_FLAG_HIDDEN);
       sp.phase = PH_BLINK_OUT;
       sp.step = 0;
@@ -75,7 +71,7 @@ static void splash_tick(lv_timer_t *t) {
 
   case PH_BLINK_OUT:
     cursor_set_visible(sp.step % 2 == 0);
-    if (++sp.step >= 6) {
+    if (++sp.step >= 5) {
       sp.phase = PH_DONE;
     }
     break;
@@ -108,25 +104,26 @@ void boot_enter(void) {
   // text box is fixed size so the text doesn't shift as it types
   lv_obj_t *box = lv_obj_create(sp.screen);
   lv_obj_remove_style_all(box);
+  lv_obj_set_layout(box, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_align(box, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                        LV_FLEX_ALIGN_CENTER);
   lv_obj_set_size(box, (SPLASH_TEXT_LEN + 1) * GLYPH_W, CURSOR_H);
+  lv_obj_set_style_margin_bottom(box, 30, 0);
 
   sp.label = lv_label_create(box);
   lv_obj_set_style_text_font(sp.label, &ibm_bios_16_lv, 0);
   lv_obj_set_style_text_color(sp.label, lv_color_black(), 0);
   lv_label_set_text(sp.label, "");
-  lv_obj_set_pos(sp.label, 0, CURSOR_Y_TEXT_OFFSET);
 
   sp.cursor = lv_obj_create(box);
   lv_obj_remove_style_all(sp.cursor);
   lv_obj_set_size(sp.cursor, CURSOR_W, CURSOR_H);
   lv_obj_set_style_bg_color(sp.cursor, lv_color_black(), 0);
   lv_obj_set_style_bg_opa(sp.cursor, LV_OPA_COVER, 0);
-  lv_obj_set_pos(sp.cursor, 0, 0);
 
   sp.copyright = lv_label_create(sp.screen);
   lv_obj_add_flag(sp.copyright, LV_OBJ_FLAG_FLOATING); // out of the flex flow
-  // lv_obj_set_style_margin_top(sp.copyright, 15, 0);
-  lv_obj_set_style_text_font(sp.copyright, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(sp.copyright, &lv_font_montserrat_12, 0);
   lv_obj_set_style_text_color(sp.copyright, lv_color_black(), 0);
   lv_label_set_text(sp.copyright, COPYRIGHT_TEXT);
   lv_obj_align(sp.copyright, LV_ALIGN_BOTTOM_MID, 0, -GLYPH_H);
@@ -135,9 +132,11 @@ void boot_enter(void) {
   sp.buf[0] = '\0';
   sp.phase = PH_BLINK_IN;
   sp.step = 0;
-  cursor_set_visible(true); // original starts with the cursor drawn
+  cursor_set_visible(true); // begin with cursor drawn
   lv_screen_load(sp.screen);
   sp.timer = lv_timer_create(splash_tick, BLINK_MS, NULL);
+
+  ledstrip_set_mode(LED_MODE_PHASE_EFFECT);
 }
 
 struct screen *boot_on_event(enum ui_event ev) {
@@ -150,11 +149,7 @@ struct screen *boot_on_event(enum ui_event ev) {
 }
 
 void boot_exit(void) {
-  // free heap allocated LVGL objects
-  // as this screen is only shown once at boot.
-  // lv_obj_delete_async defers the actual freeing of memory
-  // until the next call to lv_timer_handle when the next screen will be
-  // rendered
+  // ok to free objects since boot screen does not re-appear once exited
   lv_obj_delete_async(sp.screen);
   return;
 }
