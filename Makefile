@@ -8,7 +8,8 @@ APPS  := gantry dispenser controller
 # Per-app boards
 BOARD_gantry := blackpill_f411ce
 BOARD_dispenser := blackpill_f411ce
-BOARD_controller := esp32s3_devkitc/esp32s3/procpu -S espressif-flash-16M -S espressif-psram-8M
+BOARD_controller := esp32s3_devkitc/esp32s3/procpu
+#-S espressif-flash-16M -S espressif-psram-8M
 
 PORT := /dev/ttyACM0
 BAUD := 115200
