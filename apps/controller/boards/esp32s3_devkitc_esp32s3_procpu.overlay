@@ -93,7 +93,7 @@
 	i2c0_custom: i2c0_custom {
 		group1 {
 			pinmux = <I2C0_SDA_GPIO5>, <I2C0_SCL_GPIO7>;
-			bias-pull-up;
+			// bias-pull-up;
 			drive-open-drain;
 			output-high;	
 		};
@@ -114,10 +114,23 @@
 	ft6336: ft6336@38 {
 		compatible = "focaltech,ft5336"; // handles ft6336 as well
 		reg = <0x38>;
-		// NOTE: the interrupt for ft6336 is only when finger is pressed
-		// so it misses the release signals
-		// By not specifying an int gpio, the driver will use polling instead
-		// int-gpios = <&gpio0 4 GPIO_ACTIVE_LOW>;
+
+		/*
+		 NOTE: the ft6336 only triggers an interrupt when finger is pressed
+		 but not when finger is released. The existing driver code for ft5335 assumes
+		 a finger lift should also trigger, thereby failing to inform LVGL when finger has lifted.
+		 Earlier in development, this manifested as LVGL buttons getting stuck in the 'pressed' state.
+
+		 The solution I came to earlier was to ditch interrupts and use polling instead,
+		 however, this ended up causing occassional hangs on boot because the driver starts
+		 pinging the chip immediately before the power state is stable, and then it times out the system work queue.
+
+		 I could have patched the driver to give the polling a delayed start,
+		 but switching back to interrupts seems to work now, especially since any button presses cause
+		 a screen change anyways.
+		*/
+		int-gpios = <&gpio0 4 GPIO_ACTIVE_LOW>;
+
 		reset-gpios = <&gpio0 6 GPIO_ACTIVE_LOW>;
 
 		screen-height = <320>;
