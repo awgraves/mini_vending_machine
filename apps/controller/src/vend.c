@@ -32,7 +32,7 @@ STEP_PTR_ARRAY_DEFINE(b_steps, move_B, disp_B, move_C, move_HOME);
 STEP_PTR_ARRAY_DEFINE(c_steps, move_C, disp_C, move_B, move_HOME);
 STEP_PTR_ARRAY_DEFINE(d_steps, move_D, disp_D, move_HOME);
 STEP_PTR_ARRAY_DEFINE(e_steps, move_E, disp_E, move_HOME);
-STEP_PTR_ARRAY_DEFINE(f_steps, move_F, disp_F, move_HOME);
+STEP_PTR_ARRAY_DEFINE(f_steps, move_F, disp_F, move_E, move_HOME);
 
 struct sequence {
   uint8_t num_steps;
