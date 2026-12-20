@@ -1,29 +1,35 @@
 # mini_vending_machine
-A desktop-sized machine that dispenses snacks via a 2-axis motorized gantry
+A tabletop-sized vending machine with a touchscreen and moving retrieval basket.
+
+Uniquely designed and built by hand with a combination of off-the-shelf and custom parts.
+This included the following engineering aspects:
+- Structural
+- Mechanical
+- Electrical
+- Firmware
+
+## Features
+- Touchscreen input
+- 2-axis moving retrieval basket
+- RGB led lights
+- 6 cubbies holding up to 4 items each
+
+## Technical Highlights
+- Distributed system w/ 3 independent submodules networked over CAN
+- Zephyr RTOS on all MCUs
+- LVGL graphics
+- Includes a couple "hardware hacked" modules, specifically the MCP2515 boards and the RGB led strip
+- Most physical (non-electical) parts are custom 3D prints I designed specifically for this project
 
 ## Local Dev Setup
-Assumes a Linux host
+A unix-like host machine (Linux/MacOS) is required for development.
 
 ### Requirements
 [Devenv.sh](https://devenv.sh/getting-started/) is the only direct dependency.
-It is a convenient way to create deterministic, reproducible dev environments with automatic tooling setup!
-Devenv uses the nix package manager and will automatically download and install isolated tooling dependencies that will not pollute your host system.
-See the 'steps' section below.
-
-#### Permissions
-Assuming you are on linux:
-For dfu-util (openocd flashing) & picocom (serial monitor) access, there are 2 options:
-1. Use sudo for `sudo make flash` and `sudo make monitor`
-2a. Add udev rule:
-```
-  SUBSYSTEM=="tty", ATTR{idVendor}=="0483", MODE="0666", TAG+="uaccess"
-```
-2b. Add 'dialout' group for your user for picocom (requires complete logout to take effect).
+See steps below.
 
 ### Steps
 1. Before cloning the repo, first create a workspace dir ie `mkdir workspace`
 2. `cd` into the newly created dir and git clone this repo there.
 3. Ensure nix package manager and devenv is installed, then exec `devenv shell` to enter the development shell.
-All software dependencies will be automatically installed to a sandboxed environment!
-The first time setup will take some time, but subsequent dev shell loads will be super quick.
-You can leave the shell with `exit`.
+4. See the Makefile in the repo root for available commands.
