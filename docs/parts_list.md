@@ -1,5 +1,9 @@
 # Parts List
 
+These are off-the-shelf parts.
+
+For the custom parts, see [here](./3d/custom_parts.md)
+
 ## Frame
 - [400mm vslot 2020](https://www.amazon.com/dp/B099MRRKJ2) x 6 pieces
 - [400mm vslot 2040](https://www.amazon.com/dp/B0BZ57L6CB) x 4 pieces

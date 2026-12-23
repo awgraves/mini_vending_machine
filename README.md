@@ -1,7 +1,5 @@
-# mini_vending_machine
+# Mini Vending Machine
 A tabletop-sized vending machine with a touchscreen and moving retrieval basket.
-
-Uniquely designed and built by hand with a combination of off-the-shelf and custom parts.
 
 Watch the demo & build montage footage on youtube 👇
 
@@ -34,7 +32,8 @@ Watch the demo & build montage footage on youtube 👇
 ![Dispenser Node](./docs/wiring/6_dispenser_node.svg)
 
 ## Hardware / Parts
-See the off-the-shelf parts list [here](./docs/parts_list.md)
+See the off-the-shelf parts list 👉 [here](./docs/parts_list.md)
+And the custom 3d parts 👉 [here](./docs/3d/custom_parts.md)
 
 ## Local Dev Setup
 A unix-like host machine (Linux/MacOS) is required for development.
