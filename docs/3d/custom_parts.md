@@ -8,6 +8,8 @@ Exported step files are located in the `step_files` dir next this readme.
 
 ## 3D Print Notes
 
+Used [OrcaSlicer](https://www.orcaslicer.com/).
+
 Gyroid infill pattern used for all prints.
 
 ### PETG Slicer Settings
