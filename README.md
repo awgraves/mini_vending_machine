@@ -2,11 +2,10 @@
 A tabletop-sized vending machine with a touchscreen and moving retrieval basket.
 
 Uniquely designed and built by hand with a combination of off-the-shelf and custom parts.
-This included the following engineering aspects:
-- Structural
-- Mechanical
-- Electrical
-- Firmware
+
+Watch the demo & build montage footage on youtube 👇
+
+[![Mini Vending Machine Video](https://img.youtube.com/vi/BVjCkltULwU/maxresdefault.jpg)](https://www.youtube.com/watch?v=BVjCkltULwU)
 
 ## Features
 - Touchscreen input
@@ -20,6 +19,22 @@ This included the following engineering aspects:
 - LVGL graphics
 - Includes a couple "hardware hacked" modules, specifically the MCP2515 boards and the RGB led strip
 - Most physical (non-electical) parts are custom 3D prints I designed specifically for this project
+
+## Schematics
+![Mini Vending Machine](./docs/wiring/1_mini_vending_machine.svg)
+
+![Controller Node](./docs/wiring/2_controller_node.svg)
+
+![Gantry Node](./docs/wiring/3_gantry_node.svg)
+
+![Stepper Module](./docs/wiring/4_stepper_module.svg)
+
+![Modified Can Module](./docs/wiring/5_modified_can_module.svg)
+
+![Dispenser Node](./docs/wiring/6_dispenser_node.svg)
+
+## Hardware / Parts
+See the off-the-shelf parts list [here](./docs/parts_list.md)
 
 ## Local Dev Setup
 A unix-like host machine (Linux/MacOS) is required for development.
