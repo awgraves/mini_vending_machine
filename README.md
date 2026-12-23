@@ -31,19 +31,19 @@ See the off-the-shelf parts list 👉 [here](./docs/parts_list.md)
 And the custom 3d printed parts 👉 [here](./docs/3d/custom_parts.md)
 
 ## Schematics
-![Mini Vending Machine](./docs/wiring/1_mini_vending_machine.svg)
+![Mini Vending Machine](./docs/wiring/1_mini_vending_machine.png)
 
-![Controller Node](./docs/wiring/2_controller_node.svg)
+![Controller Node](./docs/wiring/2_controller_node.png)
 
-![Gantry Node](./docs/wiring/3_gantry_node.svg)
+![Gantry Node](./docs/wiring/3_gantry_node.png)
 
-![Stepper Module](./docs/wiring/4_stepper_module.svg)
+![Stepper Module](./docs/wiring/4_stepper_module.png)
 
-![Modified Can Module](./docs/wiring/5_modified_can_module.svg)
+![Modified Can Module](./docs/wiring/5_modified_can_module.png)
 
-![Dispenser Node](./docs/wiring/6_dispenser_node.svg)
+![Dispenser Node](./docs/wiring/6_dispenser_node.png)
 
-![Dispense Module](./docs/wiring/7_dispense_module.svg)
+![Dispense Module](./docs/wiring/7_dispense_module.png)
 
 ## Local Dev Setup
 A unix-like host machine (Linux/MacOS) is required for development.
