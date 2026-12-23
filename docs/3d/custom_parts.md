@@ -2,7 +2,7 @@
 
 All custom parts were designed by me using onshape.
 
-You can view them in 3d [here](https://cad.onshape.com/documents/8414682a51e618c59fce670a/w/c1e3f9a55620be98248ff181/e/43e2495ebc4ee86e24f170dc?renderMode=0&uiState=6b2b1392c8708a9c4d22cc4b)
+You can view them in 3d [here](https://cad.onshape.com/documents/8414682a51e618c59fce670a/w/c1e3f9a55620be98248ff181/e/56f510e7b37faac454cfe286?renderMode=0&uiState=6b2b20fa9e711ffe9a306687)
 
 Exported step files are located in the `step_files` dir next this readme.
 
