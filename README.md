@@ -1,7 +1,7 @@
 # Mini Vending Machine
 A tabletop-sized vending machine with a touchscreen and moving retrieval basket.
 
-Watch the demo & build montage footage on youtube 👇
+Watch the demo & build montage footage on youtube! 👇
 
 [![Mini Vending Machine Video](https://img.youtube.com/vi/BVjCkltULwU/maxresdefault.jpg)](https://www.youtube.com/watch?v=BVjCkltULwU)
 
@@ -13,8 +13,8 @@ Watch the demo & build montage footage on youtube 👇
 
 ## Technical Highlights
 - Distributed system w/ 3 independent submodules networked over CAN
-- Zephyr RTOS on all MCUs
-- LVGL graphics
+- [Zephyr RTOS](https://docs.zephyrproject.org/latest/introduction/index.html) on all MCUs (an ESP32S3 for the controller + 2 STM32F411's for gantry and dispenser respectively)
+- [LVGL graphics](https://lvgl.io/)
 - Includes a couple "hardware hacked" modules, specifically the MCP2515 boards and the RGB led strip
 - Most physical (non-electical) parts are custom 3D prints I designed specifically for this project
 
@@ -32,7 +32,7 @@ Watch the demo & build montage footage on youtube 👇
 ![Dispenser Node](./docs/wiring/6_dispenser_node.svg)
 
 ## Hardware / Parts
-See the off-the-shelf parts list 👉 [here](./docs/parts_list.md)
+See the off-the-shelf parts list 👉 [here](./docs/parts_list.md)  
 And the custom 3d parts 👉 [here](./docs/3d/custom_parts.md)
 
 ## Local Dev Setup
