@@ -43,6 +43,8 @@ And the custom 3d printed parts 👉 [here](./docs/3d/custom_parts.md)
 
 ![Dispenser Node](./docs/wiring/6_dispenser_node.svg)
 
+![Dispense Module](./docs/wiring/7_dispense_module.svg)
+
 ## Local Dev Setup
 A unix-like host machine (Linux/MacOS) is required for development.
 
