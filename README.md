@@ -19,6 +19,10 @@ Watch the demo & build video on youtube! 👇
 - Includes a couple "hardware hacked" modules, specifically the MCP2515 boards and the RGB led strip
 - Most major parts are custom 3D prints I designed specifically for this project
 
+## Fault Handling
+The firmware reports faults on screen with descriptive messages.  
+Example screenshots can be found 👉 [here](./docs/screenshots).
+
 ## AI Usage
 All part designs, circuits, and firmware are my own - NOT from AI.
 
