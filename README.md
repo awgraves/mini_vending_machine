@@ -10,6 +10,7 @@ Watch the demo & build video on youtube! 👇
 - 2-axis moving retrieval basket
 - RGB led lights
 - 6 cubbies holding up to 4 items each
+- Magnetic cable connections in rear of cubbies
 
 ## Technical Highlights
 - Distributed system w/ 3 independent submodules networked over CAN
