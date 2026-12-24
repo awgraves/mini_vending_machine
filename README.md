@@ -13,11 +13,11 @@ Watch the demo & build video on youtube! 👇
 - Magnetic cable connections in rear of cubbies
 
 ## Technical Highlights
-- Distributed system w/ 3 independent submodules networked over CAN
+- Distributed system w/ 3 independent nodes networked over CAN
 - [Zephyr RTOS](https://docs.zephyrproject.org/latest/introduction/index.html) running on all MCUs
 - [LVGL graphics](https://lvgl.io/)
 - Includes a couple "hardware hacked" modules, specifically the MCP2515 boards and the RGB led strip
-- Most physical (non-electical) parts are custom 3D prints I designed specifically for this project
+- Most major parts are custom 3D prints I designed specifically for this project
 
 ## AI Usage
 All part designs, circuits, and firmware are my own - NOT from AI.
