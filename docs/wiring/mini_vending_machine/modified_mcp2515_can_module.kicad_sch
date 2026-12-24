@@ -2370,7 +2370,7 @@
 		)
 		(uuid "8248f832-61c1-4f06-9104-8453f43be625")
 	)
-	(text "Modifications to pre-fab module:\n1. Cut PCB trace on bottom to disconnect TJA1050 VCC from MCP2515 VCC\n2. Solder jumper wire from TJA1040 VCC to a separate +5v header pin\n\nThis allows separate +3v3 logic and +5V CAN transceiver levels."
+	(text "Modifications to pre-fab module:\n1. Cut PCB trace on bottom to disconnect TJA1050 VCC from MCP2515 VCC\n2. Solder jumper wire from TJA1040 VCC to a separate +5v header pin\n\nThe MCP2515 can now match MCU with +3v3 logic \nwhile the TJA1040 transceiver still gets its required +5V."
 		(exclude_from_sim no)
 		(at 145.542 49.784 0)
 		(effects

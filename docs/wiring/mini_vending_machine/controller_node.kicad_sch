@@ -3221,12 +3221,6 @@
 		(uuid "7c37cb30-742c-4cd7-95d6-6c7a1702f594")
 	)
 	(junction
-		(at 25.4 130.81)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "961b13f6-3a1e-4ef7-ab83-03b7dd0bb74f")
-	)
-	(junction
 		(at 125.73 115.57)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3497,16 +3491,6 @@
 			(type default)
 		)
 		(uuid "29081979-adff-41ec-be46-cdd3d1aacf90")
-	)
-	(wire
-		(pts
-			(xy 25.4 119.38) (xy 25.4 130.81)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2d237465-2b02-432d-b250-14ca52b03a11")
 	)
 	(wire
 		(pts
@@ -3807,16 +3791,6 @@
 			(type default)
 		)
 		(uuid "912d9e1f-9bc7-45ee-a98f-56b15c0fafae")
-	)
-	(wire
-		(pts
-			(xy 25.4 133.35) (xy 25.4 130.81)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9b78b2f8-7bb2-4b19-88fa-d79822dbeda2")
 	)
 	(wire
 		(pts
@@ -4350,7 +4324,7 @@
 	)
 	(hierarchical_label "CANH"
 		(shape bidirectional)
-		(at 25.4 119.38 180)
+		(at 25.4 130.81 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4361,7 +4335,7 @@
 	)
 	(hierarchical_label "CANL"
 		(shape bidirectional)
-		(at 25.4 121.92 180)
+		(at 25.4 133.35 180)
 		(effects
 			(font
 				(size 1.27 1.27)

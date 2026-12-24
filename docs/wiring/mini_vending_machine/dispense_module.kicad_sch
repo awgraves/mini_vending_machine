@@ -1600,7 +1600,7 @@
 		)
 		(uuid "df24a1dc-6359-48c7-b9ea-710b03c896a6")
 	)
-	(text "Using pre-fabbed IR emitter/detector module pairs.\nThis schematic diagram omits their internal circuitry specifics.\n\nBoth modules receive +VLOGIC and GND.\nWhen object blocks the IR beam, signal line is driven to logical LOW."
+	(text "Using pre-fabbed IR emitter/detector module pairs.\nThis schematic diagram omits their internal circuitry specifics.\n\nBoth modules receive +VLOGIC and GND.\nWhen object blocks the IR beam, signal line is driven LOW."
 		(exclude_from_sim no)
 		(at 82.042 116.078 0)
 		(effects
@@ -1620,7 +1620,7 @@
 		)
 		(uuid "2c242b6e-ead3-4b34-bcac-20a4323b5f68")
 	)
-	(text "Brushed DC motor wired to spin clockwise when looking at shaft head-on,\nexcept for modules C & F where it spins counter-clockwise.\n\nThe gantry basket moves leftwards after a dispense from modules C & F.\n\nNote: back EMF protection is handled by a ULN2803 IC on the dispenser node board."
+	(text "Brushed DC motor wired to spin clockwise when looking at shaft head-on,\nexcept for modules C & F where it spins counter-clockwise.\n\nThe gantry basket moves leftwards before home after a dispense from modules C & F.\n\nNote: back EMF protection is handled by a ULN2803 IC on the dispenser node board."
 		(exclude_from_sim no)
 		(at 214.376 113.03 0)
 		(effects
