@@ -24,9 +24,9 @@ The firmware reports faults on screen with descriptive messages.
 Example screenshots can be found 👉 [here](./docs/screenshots).
 
 ## AI Usage
-All part designs, circuits, and firmware are my own - NOT from AI.
+All part designs, circuits, and firmware are my own - ***not*** AI.
 
-I did utilize AI in the following ways:
+I did, however, use AI in the following ways:
 1. as an aid in searching for available hardware / material options
 2. as a supplemental learning resource for Zephyr RTOS
 3. as an occasional code reviewer / aid in debugging
