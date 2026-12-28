@@ -28,7 +28,7 @@ void fault_set(enum fault_id id) {
   }
 
   if (notify_cb) {
-    notify_cb(f);
+    notify_cb();
   }
 }
 

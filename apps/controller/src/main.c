@@ -8,6 +8,10 @@
 #include <zephyr/input/input.h>
 #include <zephyr/kernel.h>
 
+// -----------------------
+// ---- CAN TX and RX ----
+// -----------------------
+
 #define RX_THREAD_STACK_SIZE 1024
 #define RX_THREAD_PRIORITY 2
 
@@ -89,11 +93,21 @@ static void rx_thread(void *arg1, void *arg2, void *arg3) {
   }
 }
 
+// ------------------------
+// ---- Vend CMD Sends ----
+// ------------------------
+
+static inline enum can_target can_target_from_vend_target(enum vend_target vt) {
+  // relies on can_targets following same sequential enum ordering as
+  // vend_targets, just offset by 1
+  return (enum can_target)vt + 1;
+}
+
 static int canbus_move_send(enum vend_target target) {
   struct can_frame f = {
       .id = CAN_ID_GANTRY_CMD,
       .dlc = 1,
-      .data = {target + 1}, // TODO: better conversion
+      .data = {can_target_from_vend_target(target)},
   };
 
   return can_send(can_dev, &f, K_NO_WAIT, tx_irq_callback, NULL);
@@ -103,20 +117,24 @@ static int canbus_dispense_send(enum vend_target target) {
   struct can_frame f = {
       .id = CAN_ID_DISPENSE_CMD,
       .dlc = 1,
-      .data = {target + 1}, // TODO: better conversion
+      .data = {can_target_from_vend_target(target)},
   };
 
   return can_send(can_dev, &f, K_NO_WAIT, tx_irq_callback, NULL);
 }
 
+// ----------------------------------------------
+// ---- Vend / Fault State Machine Callbacks ----
+// ----------------------------------------------
+
 static void vend_done_cb(void) { ui_notify(UI_EV_VEND_DONE); }
 static void vend_step_success_cb(void) { ui_notify(UI_EV_STEP_SUCCESS); }
 
-static void handle_fault_set(const struct fault *f) {
-  if (f->level >= 0) {
-    ui_notify(UI_EV_FAULT);
-  }
-};
+static void fault_notify_cb(void) { ui_notify(UI_EV_FAULT); };
+
+/*
+  Main
+*/
 
 int main(void) {
   int ret = ledstrip_init();
@@ -131,7 +149,7 @@ int main(void) {
     return ret;
   }
 
-  fault_set_notify_cb(handle_fault_set);
+  fault_set_notify_cb(fault_notify_cb);
 
   struct vend_config conf = {
       .dispense_submit = canbus_dispense_send,

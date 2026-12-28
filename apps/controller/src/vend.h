@@ -14,19 +14,6 @@ static inline int is_valid_item(enum vend_item item) {
   return (item >= VEND_ITEM_A && item <= VEND_ITEM_F);
 }
 
-#define VEND_ITEM_REQUEST_DEFINE(item) {.type = VEND_EV_ITEM_REQUEST, .payload = item}
-
-// vend targets are for moves / dispenses
-enum vend_target {
-  VEND_TARGET_A,
-  VEND_TARGET_B,
-  VEND_TARGET_C,
-  VEND_TARGET_D,
-  VEND_TARGET_E,
-  VEND_TARGET_F,
-  VEND_TARGET_HOME // moves only (no dispense)
-};
-
 enum vend_event_type {
   /* User Requests */
   VEND_EV_ITEM_REQUESTED,
@@ -51,6 +38,17 @@ enum vend_event_type {
 struct vend_event {
   enum vend_event_type type;
   int payload;
+};
+
+// vend targets are for moves / dispenses
+enum vend_target {
+  VEND_TARGET_A,
+  VEND_TARGET_B,
+  VEND_TARGET_C,
+  VEND_TARGET_D,
+  VEND_TARGET_E,
+  VEND_TARGET_F,
+  VEND_TARGET_HOME // moves only (no dispense)
 };
 
 struct vend_config {

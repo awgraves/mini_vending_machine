@@ -35,11 +35,11 @@ enum severity {
 struct fault {
   enum fault_id id;
   enum severity level;
-  const char *description; // what is it?
-  const char *hint; // what might be done to resolve?
+  const char *description; // what the problem is
+  const char *hint; // what might be done to resolve
 };
 
-typedef void (*fault_notify_cb_t)(const struct fault *f);
+typedef void (*fault_notify_cb_t)(void);
 
 // fault_set_notify_cb is NOT thread safe
 // (inteded to be called once from main thread during initialization logic)
