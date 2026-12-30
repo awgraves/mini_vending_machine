@@ -8,7 +8,7 @@ For the custom parts, see [here](./3d/custom_parts.md).
 - [400mm vslot 2020](https://www.amazon.com/dp/B099MRRKJ2) x 6 pieces
 - [400mm vslot 2040](https://www.amazon.com/dp/B0BZ57L6CB) x 4 pieces
 - [450mm vslot 2020](https://www.amazon.com/dp/B099MJN26Z) x 4 pieces
-- [L corner brackets](https://www.amazon.com/dp/B0F31DXF4F) x 12 pieces
+- [L corner brackets](https://www.amazon.com/dp/B0F31DXF4F) x 20 pieces
 - [1/8" x 24" x 48" grey tinted transparent polycarbonate sheet](https://www.amazon.com/dp/B09WB4NNDK)
 - [1/8" x 18" x 24" black ABS plastic sheet](https://www.amazon.com/dp/B0CNN7WN1J)
 - [Vslot aluminum handles and hinges set](https://www.amazon.com/dp/B0CB31VLC7)
